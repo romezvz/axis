@@ -385,7 +385,7 @@ type View = 'setup' | 'running' | 'focusDone' | 'breakDone';
 
     @if (immersive && view() === 'running') {
       <div
-        class="grid grid-cols-2 gap-2 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:flex md:items-center md:justify-center md:gap-3 md:pb-6 [&>*]:min-w-0"
+        class="grid grid-cols-2 gap-2 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:flex md:items-center md:justify-center md:gap-3 md:pb-6 [&>*]:min-w-0 max-[359px]:[&_.truncate]:sr-only"
       >
         <ng-container [ngTemplateOutlet]="controls" />
         <span aria-hidden="true" class="hidden h-6 w-px bg-border md:block"></span>

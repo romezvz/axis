@@ -124,8 +124,16 @@
   .switch:checked::before {
     @apply translate-x-5;
   }
-  .switch:checked {
+  /* The forms plugin turns a focused or hovered checkbox blue (currentColor); keep the tokens. */
+  .switch:checked,
+  .switch:checked:hover,
+  .switch:checked:focus {
+    @apply bg-primary;
     background-image: none;
+  }
+  /* Ring only for keyboard focus, not after a click or tap. */
+  .switch:focus:not(:focus-visible) {
+    box-shadow: none;
   }
 
   .icon-button {

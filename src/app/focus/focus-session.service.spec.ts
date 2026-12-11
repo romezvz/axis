@@ -1,4 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import { NotificationService } from '../core/notification.service';
+import { PreferencesService } from '../core/preferences.service';
 import { HistoryService } from '../history/history.service';
 import { FocusSessionService } from './focus-session.service';
 
@@ -17,13 +19,68 @@ describe('FocusSessionService', () => {
   const history = () => TestBed.inject(HistoryService).entries();
 
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval', 'setTimeout'] });
+    vi.useFakeTimers({
+      toFake: ['Date', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'],
+    });
     vi.setSystemTime(new Date(2026, 11, 11, 9, 0));
     localStorage.clear();
     reload();
   });
 
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('flags a live completion for the popup, but not one found after a reload', () => {
+    focus.setMode('timer');
+    focus.setMinutes(15);
+    focus.start();
+    TestBed.tick();
+    const id = focus.session()?.id;
+    vi.advanceTimersByTime(15 * MIN + 100);
+    expect(focus.finished()).toBe(id);
+
+    focus.done();
+    focus.start();
+    vi.setSystemTime(Date.now() + 60 * MIN);
+    reload();
+    expect(focus.session()?.status).toBe('completed');
+    expect(focus.finished()).toBeNull();
+  });
+
+  describe('end-of-session notification', () => {
+    const runTimer = () => {
+      focus.setMode('timer');
+      focus.setMinutes(15);
+      focus.setIntention('Write the spec');
+      focus.start();
+      TestBed.tick();
+      vi.advanceTimersByTime(15 * MIN + 100);
+    };
+
+    it('notifies when enabled and AXIS is in the background', () => {
+      const show = vi.spyOn(TestBed.inject(NotificationService), 'show').mockResolvedValue();
+      TestBed.inject(PreferencesService).set('notifications', true);
+      vi.spyOn(document, 'hasFocus').mockReturnValue(false);
+      runTimer();
+      expect(show).toHaveBeenCalledOnce();
+      expect(show).toHaveBeenCalledWith('Session complete.', 'Write the spec');
+    });
+
+    it('stays quiet when disabled or when AXIS is in front', () => {
+      const show = vi.spyOn(TestBed.inject(NotificationService), 'show').mockResolvedValue();
+      vi.spyOn(document, 'hasFocus').mockReturnValue(false);
+      runTimer();
+      expect(show).not.toHaveBeenCalled();
+
+      focus.done();
+      TestBed.inject(PreferencesService).set('notifications', true);
+      vi.spyOn(document, 'hasFocus').mockReturnValue(true);
+      runTimer();
+      expect(show).not.toHaveBeenCalled();
+    });
+  });
 
   it('records a completed timer once, with its full length', () => {
     focus.setMode('timer');

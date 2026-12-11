@@ -14,6 +14,8 @@ export interface Preferences {
   readonly defaultMinutes: TimerMinutes;
   readonly defaultBreakMinutes: BreakMinutes;
   readonly completionSound: boolean;
+  /** System notification when a session or break ends; needs the browser permission. */
+  readonly notifications: boolean;
 }
 
 export const DEFAULT_PREFERENCES: Preferences = {
@@ -21,6 +23,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   defaultMinutes: 25,
   defaultBreakMinutes: 5,
   completionSound: true,
+  notifications: false,
 };
 
 /** Focus preferences from Settings, saved on every change. */
@@ -59,5 +62,9 @@ function parsePreferences(raw: unknown): Preferences | null {
       typeof raw['completionSound'] === 'boolean'
         ? raw['completionSound']
         : DEFAULT_PREFERENCES.completionSound,
+    notifications:
+      typeof raw['notifications'] === 'boolean'
+        ? raw['notifications']
+        : DEFAULT_PREFERENCES.notifications,
   };
 }

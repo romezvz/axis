@@ -7,6 +7,8 @@ import { LANGS, LANG_NAMES, Lang } from '../core/i18n';
 import { Icon } from '../core/icon';
 import { InstallService } from '../core/install.service';
 import { LanguageService } from '../core/language.service';
+import { AudioService } from '../core/audio.service';
+import { NotificationService } from '../core/notification.service';
 import { PreferencesService } from '../core/preferences.service';
 import { ThemePreference, ThemeService } from '../core/theme.service';
 import {
@@ -120,6 +122,47 @@ import { SegmentOption, Segmented } from '../ui/segmented';
               class="switch"
             />
           </label>
+          <button type="button" (click)="audio.preview()" class="btn-utility mt-3 bg-background">
+            <svg appIcon="play" class="size-4"></svg>{{ s.testSound }}
+          </button>
+          @let permission = notifications.permission();
+          <div class="mt-4 border-t border-border pt-4">
+            <label
+              class="flex items-center justify-between gap-4"
+              [class.cursor-pointer]="permission !== 'unsupported'"
+            >
+              <span>
+                <span class="block text-label-lg">{{ s.notifications }}</span>
+                <span class="mt-0.5 block text-body-sm text-secondary">{{
+                  s.notificationsHint
+                }}</span>
+              </span>
+              <input
+                type="checkbox"
+                role="switch"
+                [checked]="prefs.notifications && permission === 'granted'"
+                [disabled]="permission === 'unsupported'"
+                (change)="setNotifications($event)"
+                class="switch disabled:cursor-not-allowed disabled:opacity-50"
+              />
+            </label>
+            @if (prefs.notifications && permission === 'granted') {
+              <button
+                type="button"
+                (click)="testNotification()"
+                class="btn-utility mt-3 bg-background"
+              >
+                <svg appIcon="check" class="size-4"></svg>{{ s.testNotification }}
+              </button>
+            }
+            @if (permission === 'denied') {
+              <p class="mt-2 text-body-sm text-secondary" role="status">
+                {{ s.notificationsDenied }}
+              </p>
+            } @else if (permission === 'unsupported') {
+              <p class="mt-2 text-body-sm text-secondary">{{ s.notificationsUnsupported }}</p>
+            }
+          </div>
         </section>
 
         <section class="card p-4 md:p-6" aria-labelledby="data">
@@ -232,6 +275,8 @@ export class SettingsPage {
   protected readonly i18n = inject(LanguageService);
   protected readonly theme = inject(ThemeService);
   protected readonly preferences = inject(PreferencesService);
+  protected readonly notifications = inject(NotificationService);
+  protected readonly audio = inject(AudioService);
   protected readonly install = inject(InstallService);
   private readonly focus = inject(FocusSessionService);
   private readonly history = inject(HistoryService);
@@ -273,6 +318,19 @@ export class SettingsPage {
 
   protected setBreak(minutes: BreakMinutes): void {
     this.preferences.set('defaultBreakMinutes', minutes);
+  }
+
+  protected async setNotifications(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    // Turning it on asks the browser for permission first; a refusal leaves the switch off.
+    const enabled = input.checked && (await this.notifications.request());
+    input.checked = enabled;
+    this.preferences.set('notifications', enabled);
+  }
+
+  protected testNotification(): void {
+    const n = this.i18n.t().notify;
+    void this.notifications.show(n.testTitle, n.testBody);
   }
 
   protected setSound(event: Event): void {

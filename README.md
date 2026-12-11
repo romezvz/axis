@@ -10,9 +10,10 @@ Project documentation (brief, decisions, Stitch references) lives outside this r
 - **Breaks:** 5/10/15 min after a session, skippable.
 - **Immersive mode:** the same session without header, footer or navigation, fullscreen when available.
 - **Quick thought / Captured thoughts:** park a thought without leaving the session; a Thoughts button with the open count is always visible (top bar in immersive mode). Mark done, delete, clear completed.
-- **Ambient sounds:** rain, ocean, forest, white and brown noise, synthesized with Web Audio (no audio files, no streaming), with volume.
+- **Ambient sounds:** generative music (Lofi, Calm), nature (rain, ocean, forest, fireplace) and noise (white, brown), all synthesized live with Web Audio: no audio files, no streaming, never the same loop twice. Volume, and a limiter so nothing clips.
+- **End of a session:** a completion popup on any page (and in immersive mode) with the next step, the completion tone, and an optional system notification when AXIS is in the background. Settings can play the tone and send a test notification.
 - **History:** total focused time, sessions, weekly chart, sessions by day, delete with confirmation.
-- **Settings:** theme, language (English, Spanish, Catalan), focus defaults, completion sound, clear all data, about and install.
+- **Settings:** theme, language (English, Spanish, Catalan), focus defaults, completion sound, notifications, clear all data, about and install.
 - **PWA:** installable and works offline after the first visit.
 
 ## Stack
@@ -30,6 +31,7 @@ Project documentation (brief, decisions, Stitch references) lives outside this r
   - `storage.ts`: `storedSignal`, a signal mirrored in `localStorage` (`axis-*` keys) and synced across tabs.
   - `i18n.ts` + `language.service.ts`: typed dictionaries for `en`, `es`, `ca`.
   - `theme.service.ts`, `preferences.service.ts`, `audio.service.ts`, `immersive.service.ts`, `install.service.ts`.
+  - `notification.service.ts`: permission and system notifications (through the service worker registration when there is one, as Android requires).
   - `format.ts`: clock and duration formatting, date helpers.
   - `icon.ts`: inline Lucide icons. `title-strategy.ts`: translated tab titles, with the clock while a session runs.
 - [src/app/ui/](src/app/ui/): shell (`site-header`, `bottom-nav`, `site-footer`), `dialog` (native `<dialog>`: bottom sheet on mobile, modal from 768 px) and `segmented` (radio group with arrow keys).
@@ -37,6 +39,13 @@ Project documentation (brief, decisions, Stitch references) lives outside this r
   - `session.ts`: the pure session model (create, pause, resume, end, settle, away time). No Angular, fully unit-tested.
   - `focus-session.service.ts`: the current session, persistence, ticking and recording to history.
   - `focus-page.ts`: setup, running, complete and break views, plus immersive layout.
+  - `completion-popup.ts`: the popup shown when a session runs out while AXIS is open (`FocusSessionService.finished`), mounted in the app shell.
+- [src/app/ambient/synth/](src/app/ambient/synth/): the sound engine, free of Angular so it can be rendered offline.
+  - `kit.ts`: voice lifecycle (fade in/out, stop everything) and helpers; `schedule()` composes ahead of the audio clock, so notes stay in time even when timers are throttled.
+  - `buffers.ts`: generated noise, crackle, rain and reverb impulses, made on first use.
+  - `music.ts`: Lofi (FM electric piano, bass, swung drums, vinyl, tape wobble) and Calm (pads, drone, chimes).
+  - `nature.ts`: rain, ocean, forest with varied birdsong, fireplace, white and brown noise.
+  - `index.ts`: menu groups and per-sound trims. Trims were set by rendering each sound offline and measuring RMS (−22 to −24 dBFS); re-measure after changing a sound.
 - [src/app/thoughts/](src/app/thoughts/), [src/app/ambient/](src/app/ambient/), [src/app/history/](src/app/history/), [src/app/settings/](src/app/settings/): one folder per feature.
 
 ## How the timer stays reliable
@@ -45,6 +54,7 @@ Project documentation (brief, decisions, Stitch references) lives outside this r
 - The session is saved on every change, so it survives reloads and closed tabs. A countdown that ran out while the app was closed is completed at its exact due time.
 - Every tab shows the same session through the `storage` event. History entries are written by session id, so a session is never recorded twice.
 - An open-ended session (Flow, Quick Start continued) that was hidden for 30 minutes or more asks whether to keep or remove the time away.
+- A single timeout is also set for the exact end time: background tabs throttle repeating intervals, but a fresh timeout still fires close to time, so the chime and notification are not late. Phones suspend background pages, so there the notification can only arrive while AXIS is still running.
 - Sessions shorter than 10 seconds are not recorded; short ones show as seconds (`45s`). Breaks are never recorded. History also shows the session in progress, linked to Focus.
 
 ## Conventions

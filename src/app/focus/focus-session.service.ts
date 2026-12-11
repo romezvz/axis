@@ -2,6 +2,8 @@ import { DOCUMENT } from '@angular/common';
 import { DestroyRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { AudioService } from '../core/audio.service';
 import { formatClock, minutesToMs } from '../core/format';
+import { LanguageService } from '../core/language.service';
+import { NotificationService } from '../core/notification.service';
 import { PreferencesService } from '../core/preferences.service';
 import { isFiniteNumber, isRecord, oneOf, storedSignal } from '../core/storage';
 import { HistoryService } from '../history/history.service';
@@ -14,6 +16,7 @@ import {
   TimerMinutes,
   continueOpenEnded,
   createSession,
+  dueAt,
   dropAwayTime,
   elapsedMs,
   end,
@@ -54,6 +57,8 @@ export class FocusSessionService {
   private readonly history = inject(HistoryService);
   private readonly preferences = inject(PreferencesService);
   private readonly audio = inject(AudioService);
+  private readonly notifications = inject(NotificationService);
+  private readonly i18n = inject(LanguageService);
   private readonly store = storedSignal<FocusState>(
     'focus',
     () => this.initialState(),
@@ -61,6 +66,11 @@ export class FocusSessionService {
   );
 
   readonly now = signal(Date.now());
+  /**
+   * Id of the session that just ran out while AXIS was open, for the completion popup. Not set
+   * when the user ends a session by hand, nor for one that ran out while AXIS was closed.
+   */
+  readonly finished = signal<string | null>(null);
   readonly session = computed(() => this.store.value().session);
   readonly mode = computed(() => this.store.value().mode);
   readonly minutes = computed(() => this.store.value().minutes);
@@ -125,6 +135,19 @@ export class FocusSessionService {
       untracked(() => this.now.set(Date.now()));
     });
 
+    // One timeout at the exact end time. Background tabs throttle repeating intervals hard, but a
+    // single fresh timeout still fires close to time, so the end chime and notification are not late.
+    let due: ReturnType<typeof setTimeout> | undefined;
+    effect(() => {
+      const session = this.session();
+      const end = session ? dueAt(session) : null;
+      clearTimeout(due);
+      due =
+        end === null
+          ? undefined
+          : setTimeout(() => this.tick(), Math.max(0, end - Date.now()) + 20);
+    });
+
     const markHidden = () =>
       this.store.update((state) => ({ ...state, hiddenAt: state.hiddenAt ?? Date.now() }));
     const onVisibility = () =>
@@ -133,6 +156,7 @@ export class FocusSessionService {
     this.document.defaultView?.addEventListener('pagehide', markHidden);
     inject(DestroyRef).onDestroy(() => {
       clearInterval(interval);
+      clearTimeout(due);
       this.document.removeEventListener('visibilitychange', onVisibility);
       this.document.defaultView?.removeEventListener('pagehide', markHidden);
     });
@@ -184,7 +208,7 @@ export class FocusSessionService {
     this.transform((session, now) => resume(session, now));
   }
 
-  /** Ends by hand. A focus session is recorded when `save` is true and it lasted a minute. */
+  /** Ends by hand. A focus session is recorded when `save` is true and it lasted 10 seconds. */
   end(save: boolean): void {
     const session = this.session();
     if (!session) return;
@@ -253,6 +277,8 @@ export class FocusSessionService {
         this.record(settled);
         if (live && settled.endedAt !== null && now - settled.endedAt < CHIME_WINDOW_MS) {
           this.chime();
+          this.notify(settled);
+          this.finished.set(settled.id);
         }
       }
       session = settled;
@@ -290,6 +316,16 @@ export class FocusSessionService {
 
   private chime(): void {
     if (this.preferences.value().completionSound) this.audio.chime();
+  }
+
+  /** A system notification, only when AXIS is not in front of the user. */
+  private notify(session: Session): void {
+    if (!this.preferences.value().notifications) return;
+    if (this.document.visibilityState === 'visible' && this.document.hasFocus()) return;
+    const n = this.i18n.t().notify;
+    if (session.kind === 'break') void this.notifications.show(n.breakTitle, n.breakBody);
+    else if (session.mode === 'quick') void this.notifications.show(n.quickTitle, n.quickBody);
+    else void this.notifications.show(n.focusTitle, session.intention || n.focusBody);
   }
 
   private initialState(): FocusState {

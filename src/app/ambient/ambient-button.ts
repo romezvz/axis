@@ -1,14 +1,19 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Icon, IconName } from '../core/icon';
 import { LanguageService } from '../core/language.service';
 import { Dialog } from '../ui/dialog';
 import { AMBIENT_SOUNDS, AmbientService, AmbientSound } from './ambient.service';
+import { SOUND_GROUPS } from './synth';
 
 const SOUND_ICONS: Record<AmbientSound, IconName> = {
   off: 'volume-x',
+  lofi: 'music',
+  calm: 'sparkles',
   rain: 'cloud-rain',
   ocean: 'waves',
   forest: 'trees',
+  fire: 'flame',
   white: 'audio-lines',
   brown: 'activity',
 };
@@ -16,7 +21,7 @@ const SOUND_ICONS: Record<AmbientSound, IconName> = {
 /** "Ambient: Rain" button and its menu: a panel above the button on desktop, a sheet on mobile. */
 @Component({
   selector: 'app-ambient-button',
-  imports: [Dialog, Icon],
+  imports: [Dialog, Icon, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'contents' },
   template: `
@@ -61,28 +66,23 @@ const SOUND_ICONS: Record<AmbientSound, IconName> = {
         class="flex flex-col gap-1"
         (keydown)="onKeydown($event)"
       >
-        @for (sound of sounds; track sound) {
-          @let selected = sound === current.sound;
-          <button
-            type="button"
-            role="radio"
-            [attr.aria-checked]="selected"
-            [tabIndex]="selected ? 0 : -1"
-            [attr.autofocus]="selected ? '' : null"
-            (click)="ambient.select(sound)"
-            [class]="
-              'focus-ring flex min-h-11 w-full items-center gap-3 rounded-sm px-3 text-left text-label-md transition-colors duration-state-change md:min-h-10 ' +
-              (selected
-                ? 'bg-surface-elevated text-on-surface'
-                : 'text-secondary hover:text-on-surface')
-            "
+        <ng-container *ngTemplateOutlet="option; context: { $implicit: 'off' }" />
+        @for (group of groups; track group.id) {
+          <div
+            role="group"
+            [attr.aria-labelledby]="'ambient-' + group.id"
+            class="flex flex-col gap-1"
           >
-            <svg [appIcon]="icons[sound]" class="size-4 shrink-0"></svg>
-            <span class="flex-1">{{ t.sounds[sound] }}</span>
-            @if (selected) {
-              <svg appIcon="check" class="size-4 shrink-0"></svg>
+            <p
+              [id]="'ambient-' + group.id"
+              class="mt-2 px-3 text-left text-label-sm uppercase tracking-wide text-secondary"
+            >
+              {{ t.groups[group.id] }}
+            </p>
+            @for (sound of group.sounds; track sound) {
+              <ng-container *ngTemplateOutlet="option; context: { $implicit: sound }" />
             }
-          </button>
+          </div>
         }
       </div>
       <label class="mt-2 flex items-center gap-3 border-t border-border px-3 pt-3 pb-1">
@@ -102,13 +102,46 @@ const SOUND_ICONS: Record<AmbientSound, IconName> = {
         >
       </label>
     </app-dialog>
+
+    <ng-template #option let-value>
+      @let sound = asSound(value);
+      @let selected = sound === current.sound;
+      <button
+        type="button"
+        role="radio"
+        [attr.aria-checked]="selected"
+        [tabIndex]="selected ? 0 : -1"
+        [attr.autofocus]="selected ? '' : null"
+        (click)="ambient.select(sound)"
+        [class]="
+          'focus-ring flex min-h-11 w-full items-center gap-3 rounded-sm px-3 text-left text-label-md transition-colors duration-state-change md:min-h-10 ' +
+          (selected
+            ? 'bg-surface-elevated text-on-surface'
+            : 'text-secondary hover:text-on-surface')
+        "
+      >
+        <svg [appIcon]="icons[sound]" class="size-4 shrink-0"></svg>
+        <span class="flex-1">{{ t.sounds[sound] }}</span>
+        @if (selected) {
+          <svg appIcon="check" class="size-4 shrink-0"></svg>
+        }
+      </button>
+    </ng-template>
   `,
 })
 export class AmbientButton {
   protected readonly i18n = inject(LanguageService);
   protected readonly ambient = inject(AmbientService);
   protected readonly sounds = AMBIENT_SOUNDS;
+  protected readonly groups = (Object.keys(SOUND_GROUPS) as (keyof typeof SOUND_GROUPS)[]).map(
+    (id) => ({ id, sounds: SOUND_GROUPS[id] }),
+  );
   protected readonly icons = SOUND_ICONS;
+
+  /** Template contexts are untyped: every value passed to #option is a sound id. */
+  protected asSound(value: unknown): AmbientSound {
+    return value as AmbientSound;
+  }
 
   protected setVolume(event: Event): void {
     this.ambient.setVolume(Number((event.target as HTMLInputElement).value));

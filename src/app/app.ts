@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { ImmersiveService } from './core/immersive.service';
 import { InstallService } from './core/install.service';
+import { CompletionPopup } from './focus/completion-popup';
 import { LanguageService } from './core/language.service';
 import { BottomNav } from './ui/bottom-nav';
 import { SiteFooter } from './ui/site-footer';
@@ -14,7 +15,7 @@ import { SiteHeader } from './ui/site-header';
  */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, SiteHeader, SiteFooter, BottomNav],
+  imports: [RouterOutlet, SiteHeader, SiteFooter, BottomNav, CompletionPopup],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex min-h-dvh flex-col' },
   template: `
@@ -36,6 +37,7 @@ import { SiteHeader } from './ui/site-header';
       <app-site-footer class="hidden md:block" />
       <app-bottom-nav class="sticky bottom-0 md:hidden" />
     }
+    <app-completion-popup />
   `,
 })
 export class App {

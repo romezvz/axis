@@ -99,18 +99,32 @@ const en = {
     emptyTitle: 'Nothing captured yet.',
     emptyBody: 'When something pulls your attention, write it down and come back to it later.',
   },
+  notify: {
+    focusTitle: 'Session complete.',
+    focusBody: 'Time for a break.',
+    quickTitle: "You've started.",
+    quickBody: 'Keep going or call it done.',
+    breakTitle: "Break's over.",
+    breakBody: 'Ready to focus?',
+    testTitle: 'Notifications are on.',
+    testBody: "You'll get one like this when a session ends.",
+  },
   ambient: {
     button: (sound: string) => `Ambient: ${sound}`,
     title: 'Ambient sounds',
     volume: 'Volume',
     sounds: {
       off: 'Off',
+      lofi: 'Lofi',
+      calm: 'Calm',
       rain: 'Rain',
       ocean: 'Ocean',
       forest: 'Forest',
+      fire: 'Fireplace',
       white: 'White noise',
       brown: 'Brown noise',
     },
+    groups: { music: 'Music', nature: 'Nature', noise: 'Noise' },
   },
   history: {
     title: 'History',
@@ -144,9 +158,18 @@ const en = {
     defaultMode: 'Default focus mode',
     defaultDuration: 'Default focus duration',
     defaultBreak: 'Default break duration',
-    sound: 'Sound',
+    sound: 'Sound & notifications',
     completionSound: 'Completion sound',
     completionSoundHint: 'Play a subtle tone when a session or break ends.',
+    testSound: 'Play',
+    testNotification: 'Send a test',
+    notifications: 'Notifications',
+    notificationsHint:
+      'Get a notification when a session or break ends while AXIS is in the background.',
+    notificationsDenied:
+      'Notifications are blocked for this site. Allow them in your browser settings.',
+    notificationsUnsupported:
+      "This browser can't show notifications. On iPhone, add AXIS to the Home Screen first.",
     data: 'Data & privacy',
     dataBody:
       'Your focus history, captured thoughts and preferences stay on this device. Nothing is sent anywhere.',
@@ -163,7 +186,10 @@ const en = {
       { name: 'Inter', detail: 'Rasmus Andersson · SIL Open Font License 1.1' },
       { name: 'Lucide', detail: 'Lucide contributors · ISC License' },
       { name: 'Angular', detail: 'Google LLC · MIT License' },
-      { name: 'Ambient sounds', detail: 'Generated in your browser with the Web Audio API' },
+      {
+        name: 'Ambient sounds and music',
+        detail: 'Composed live in your browser with the Web Audio API',
+      },
     ],
   },
 };
@@ -253,18 +279,32 @@ const es: Dictionary = {
     emptyTitle: 'Aún no has capturado nada.',
     emptyBody: 'Cuando algo te distraiga, anótalo aquí y vuelve a ello más tarde.',
   },
+  notify: {
+    focusTitle: 'Sesión completada.',
+    focusBody: 'Es hora de un descanso.',
+    quickTitle: 'Ya has empezado.',
+    quickBody: 'Sigue o déjalo aquí.',
+    breakTitle: 'Se acabó el descanso.',
+    breakBody: '¿Listo para concentrarte?',
+    testTitle: 'Las notificaciones están activadas.',
+    testBody: 'Recibirás una así cuando termine una sesión.',
+  },
   ambient: {
     button: (sound) => `Ambiente: ${sound}`,
     title: 'Sonidos ambientales',
     volume: 'Volumen',
     sounds: {
       off: 'Apagado',
+      lofi: 'Lofi',
+      calm: 'Calma',
       rain: 'Lluvia',
       ocean: 'Mar',
       forest: 'Bosque',
+      fire: 'Chimenea',
       white: 'Ruido blanco',
       brown: 'Ruido marrón',
     },
+    groups: { music: 'Música', nature: 'Naturaleza', noise: 'Ruido' },
   },
   history: {
     title: 'Historial',
@@ -298,9 +338,18 @@ const es: Dictionary = {
     defaultMode: 'Modo predeterminado',
     defaultDuration: 'Duración predeterminada',
     defaultBreak: 'Descanso predeterminado',
-    sound: 'Sonido',
+    sound: 'Sonido y avisos',
     completionSound: 'Sonido al terminar',
     completionSoundHint: 'Reproduce un tono suave cuando termina una sesión o un descanso.',
+    testSound: 'Reproducir',
+    testNotification: 'Enviar prueba',
+    notifications: 'Notificaciones',
+    notificationsHint:
+      'Recibe un aviso cuando termina una sesión o un descanso con AXIS en segundo plano.',
+    notificationsDenied:
+      'Las notificaciones están bloqueadas para este sitio. Permítelas en los ajustes del navegador.',
+    notificationsUnsupported:
+      'Este navegador no puede mostrar notificaciones. En iPhone, añade antes AXIS a la pantalla de inicio.',
     data: 'Datos y privacidad',
     dataBody:
       'Tu historial, tus pensamientos capturados y tus preferencias se quedan en este dispositivo. No se envía nada.',
@@ -317,7 +366,10 @@ const es: Dictionary = {
       { name: 'Inter', detail: 'Rasmus Andersson · SIL Open Font License 1.1' },
       { name: 'Lucide', detail: 'Colaboradores de Lucide · Licencia ISC' },
       { name: 'Angular', detail: 'Google LLC · Licencia MIT' },
-      { name: 'Sonidos ambientales', detail: 'Generados en tu navegador con la Web Audio API' },
+      {
+        name: 'Sonidos ambientales y música',
+        detail: 'Compuestos en directo en tu navegador con la Web Audio API',
+      },
     ],
   },
 };
@@ -404,18 +456,32 @@ const ca: Dictionary = {
     emptyTitle: 'Encara no has capturat res.',
     emptyBody: 'Quan alguna cosa et distregui, anota-la aquí i torna-hi més tard.',
   },
+  notify: {
+    focusTitle: 'Sessió completada.',
+    focusBody: 'És hora de fer un descans.',
+    quickTitle: 'Ja has començat.',
+    quickBody: 'Continua o deixa-ho aquí.',
+    breakTitle: "S'ha acabat el descans.",
+    breakBody: 'A punt per concentrar-te?',
+    testTitle: 'Les notificacions estan activades.',
+    testBody: 'En rebràs una així quan acabi una sessió.',
+  },
   ambient: {
     button: (sound) => `Ambient: ${sound}`,
     title: 'Sons ambientals',
     volume: 'Volum',
     sounds: {
       off: 'Apagat',
+      lofi: 'Lofi',
+      calm: 'Calma',
       rain: 'Pluja',
       ocean: 'Mar',
       forest: 'Bosc',
+      fire: 'Llar de foc',
       white: 'Soroll blanc',
       brown: 'Soroll marró',
     },
+    groups: { music: 'Música', nature: 'Natura', noise: 'Soroll' },
   },
   history: {
     title: 'Historial',
@@ -449,9 +515,17 @@ const ca: Dictionary = {
     defaultMode: 'Mode predeterminat',
     defaultDuration: 'Durada predeterminada',
     defaultBreak: 'Descans predeterminat',
-    sound: 'So',
+    sound: 'So i avisos',
     completionSound: 'So en acabar',
     completionSoundHint: 'Reprodueix un to suau quan acaba una sessió o un descans.',
+    testSound: 'Reprodueix',
+    testNotification: 'Envia una prova',
+    notifications: 'Notificacions',
+    notificationsHint: 'Rep un avís quan acaba una sessió o un descans amb AXIS en segon pla.',
+    notificationsDenied:
+      'Les notificacions estan bloquejades per a aquest lloc. Permet-les a la configuració del navegador.',
+    notificationsUnsupported:
+      "Aquest navegador no pot mostrar notificacions. A l'iPhone, afegeix abans AXIS a la pantalla d'inici.",
     data: 'Dades i privadesa',
     dataBody:
       "El teu historial, els pensaments capturats i les preferències es queden en aquest dispositiu. No s'envia res.",
@@ -468,7 +542,10 @@ const ca: Dictionary = {
       { name: 'Inter', detail: 'Rasmus Andersson · SIL Open Font License 1.1' },
       { name: 'Lucide', detail: 'Col·laboradors de Lucide · Llicència ISC' },
       { name: 'Angular', detail: 'Google LLC · Llicència MIT' },
-      { name: 'Sons ambientals', detail: 'Generats al teu navegador amb la Web Audio API' },
+      {
+        name: 'Sons ambientals i música',
+        detail: 'Compostos en directe al teu navegador amb la Web Audio API',
+      },
     ],
   },
 };
