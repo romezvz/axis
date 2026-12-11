@@ -1,0 +1,12 @@
+{
+  // Cloudflare Workers: static assets only (AXIS runs entirely in the browser; no API, no data stored).
+  "name": "axis",
+  "compatibility_date": "2026-12-11",
+  "assets": {
+    "directory": "./dist/axis/browser",
+    // Client-side routes (/history, /settings) are served index.html.
+    "not_found_handling": "single-page-application"
+  },
+  "workers_dev": true,
+  "preview_urls": false
+}

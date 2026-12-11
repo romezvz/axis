@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <script>
+      // workers.dev cannot force HTTPS at the edge: send plain-http visits to https before anything loads.
+      // Never on local development (localhost, LAN IPs, .local), where there is no HTTPS.
+      if (
+        location.protocol === 'http:' &&
+        !/^(localhost|[\d.]+|\[[\da-f:]+\]|.+\.local)$/i.test(location.hostname)
+      )
+        location.replace('https:' + location.href.slice(5));
+    </script>
+    <title>AXIS — One thing at a time.</title>
+    <base href="/" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta
+      name="description"
+      content="A minimal focus timer to start working, stay with one thing and set distractions aside. Free, private, no account."
+    />
+    <meta name="theme-color" content="#FFFFFF" />
+    <link rel="canonical" href="https://axis.romezvz.workers.dev/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AXIS" />
+    <meta property="og:url" content="https://axis.romezvz.workers.dev/" />
+    <meta property="og:title" content="AXIS — One thing at a time." />
+    <meta
+      property="og:description"
+      content="A minimal focus timer to start working, stay with one thing and set distractions aside. Free, private, no account."
+    />
+    <meta property="og:image" content="https://axis.romezvz.workers.dev/og-image.png?v=1" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="AXIS wordmark, the line One thing at a time. and a focus timer at 15:32."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      // Saved theme (`axis-theme`: light, dark or system) and language (`axis-lang`), applied before
+      // first paint. Mirrors ThemeService and LanguageService.
+      (function () {
+        var theme = 'system';
+        var lang = 'en';
+        try {
+          theme = localStorage.getItem('axis-theme') || 'system';
+          lang = localStorage.getItem('axis-lang') || 'en';
+        } catch (e) {
+          // Storage unavailable: follow the system, in English.
+        }
+        var dark =
+          theme === 'dark' ||
+          (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) {
+          document.documentElement.classList.add('dark');
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0B0B0C');
+        }
+        if (lang === 'es' || lang === 'ca') document.documentElement.lang = lang;
+      })();
+    </script>
+    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="AXIS" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  </head>
+  <body>
+    <app-root></app-root>
+  </body>
+</html>

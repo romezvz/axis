@@ -1,0 +1,134 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Colour tokens (RGB channels) from the Stitch design system. Dark applies with the `dark` class on <html>. */
+@layer base {
+  :root {
+    color-scheme: light;
+    --color-background: 255 255 255;
+    --color-on-background: 11 11 12;
+    --color-surface: 245 245 245;
+    --color-on-surface: 11 11 12;
+    --color-surface-elevated: 235 235 237;
+    --color-on-surface-elevated: 11 11 12;
+    --color-primary: 11 11 12;
+    --color-on-primary: 255 255 255;
+    --color-secondary: 82 82 91;
+    --color-on-secondary: 255 255 255;
+    --color-muted: 113 113 122;
+    --color-border: 228 228 231;
+    --color-border-strong: 212 212 216;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --color-background: 11 11 12;
+    --color-on-background: 245 245 247;
+    --color-surface: 20 20 22;
+    --color-on-surface: 245 245 247;
+    --color-surface-elevated: 28 28 31;
+    --color-on-surface-elevated: 245 245 247;
+    --color-primary: 245 245 247;
+    --color-on-primary: 11 11 12;
+    --color-secondary: 184 184 194;
+    --color-on-secondary: 11 11 12;
+    --color-muted: 113 113 122;
+    --color-border: 39 39 42;
+    --color-border-strong: 63 63 70;
+  }
+
+  body {
+    @apply bg-background text-on-background font-sans text-body-md antialiased selection:bg-primary selection:text-on-primary;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}
+
+@keyframes surface-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@layer components {
+  /* Stitch uses border-strong for the ring; primary is used instead so focus meets 3:1 contrast. */
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+  }
+
+  .btn {
+    @apply focus-ring inline-flex min-h-11 items-center justify-center gap-2 rounded px-5 text-label-lg transition duration-state-change ease-state-change disabled:pointer-events-none disabled:opacity-40;
+  }
+
+  /* Filled, highest emphasis: one per view (Start focus, Pause, End and save). */
+  .btn-primary {
+    @apply btn bg-primary text-on-primary hover:opacity-90;
+  }
+
+  .btn-secondary {
+    @apply btn border border-border bg-surface text-on-surface hover:border-border-strong;
+  }
+
+  /* Text-only action (Done for now, Discard session, Clear completed). */
+  .btn-quiet {
+    @apply focus-ring inline-flex min-h-11 items-center justify-center gap-2 rounded-sm px-3 text-label-md text-secondary transition-colors duration-state-change ease-state-change hover:text-on-surface;
+  }
+
+  /* Secondary utilities under the timer (Ambient, Quick thought). */
+  .btn-utility {
+    @apply focus-ring inline-flex min-h-11 items-center justify-center gap-2 rounded-sm border border-border bg-surface px-4 text-label-md text-secondary transition-colors duration-state-change ease-state-change hover:border-border-strong hover:text-on-surface md:min-h-9;
+  }
+
+  .card {
+    @apply rounded-lg border border-border bg-surface;
+  }
+
+  .field {
+    @apply w-full rounded border border-border bg-surface px-4 py-3 text-body-md text-on-surface placeholder:text-secondary transition-colors duration-state-change ease-state-change focus:border-border-strong focus:outline-none focus:ring-2 focus:ring-primary;
+  }
+
+  /* <dialog> (ui/dialog.ts): bottom sheet on mobile, centred modal from 768 px. */
+  .app-dialog {
+    @apply m-0 mt-auto max-h-[85dvh] w-full max-w-none overflow-y-auto rounded-t-lg border border-border bg-background p-0 text-on-background md:m-auto md:w-[calc(100%-2rem)] md:rounded-lg;
+  }
+  .app-dialog::backdrop {
+    background: rgb(0 0 0 / 0.4);
+  }
+  .app-dialog.anchored {
+    @apply m-0 rounded-lg;
+  }
+  .app-dialog.anchored::backdrop {
+    background: transparent;
+  }
+  .app-dialog[open] {
+    animation: surface-enter 200ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  /* On/off switch: <input type="checkbox" role="switch" class="switch">. */
+  .switch {
+    @apply focus-ring relative h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full border-0 bg-border-strong transition-colors duration-state-change ease-state-change checked:bg-primary;
+  }
+  .switch::before {
+    @apply absolute left-1 top-1 size-5 rounded-full bg-background transition-transform duration-state-change ease-state-change;
+    content: '';
+  }
+  .switch:checked::before {
+    @apply translate-x-5;
+  }
+  .switch:checked {
+    background-image: none;
+  }
+
+  .icon-button {
+    @apply focus-ring inline-flex size-11 items-center justify-center rounded-sm border border-border bg-surface text-secondary transition-colors duration-state-change ease-state-change hover:border-border-strong hover:text-on-surface md:size-10;
+  }
+}
