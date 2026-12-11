@@ -181,47 +181,49 @@ import { SegmentOption, Segmented } from '../ui/segmented';
           </div>
         </section>
 
-        <section class="card p-4 md:p-6" aria-labelledby="about">
-          <h2 id="about" class="sr-only">{{ s.about }}</h2>
-          <div class="flex flex-wrap items-center gap-4">
-            <img
-              src="/assets/axis-symbol-light.svg"
-              alt=""
-              width="40"
-              height="40"
-              class="size-10 rounded dark:hidden"
-            />
-            <img
-              src="/assets/axis-symbol-dark.svg"
-              alt=""
-              width="40"
-              height="40"
-              class="hidden size-10 rounded dark:block"
-            />
-            <div class="min-w-0 flex-1">
-              <p class="flex items-baseline gap-2">
-                <span class="text-headline-md font-semibold">AXIS</span>
-                <span class="text-label-sm text-secondary tabular-nums">{{
-                  s.version(version)
-                }}</span>
-              </p>
-              <p class="text-body-sm text-secondary">{{ t.tagline }} · {{ t.philosophy }}</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
+        @if (install.available() || install.iosHint()) {
+          <section class="card p-4 md:p-6" aria-labelledby="install">
+            <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+              <div>
+                <h2 id="install" class="text-headline-md">{{ s.installTitle }}</h2>
+                <p class="mt-1 text-body-sm text-secondary">{{ s.installBody }}</p>
+                @if (!install.available()) {
+                  <p class="mt-2 text-body-sm">{{ s.installIos }}</p>
+                }
+              </div>
               @if (install.available()) {
-                <button
-                  type="button"
-                  (click)="install.install()"
-                  class="btn-secondary bg-background"
-                >
+                <button type="button" (click)="install.install()" class="btn-primary shrink-0">
                   <svg appIcon="smartphone" class="size-4"></svg>{{ s.install }}
                 </button>
               }
-              <button type="button" (click)="creditsDialog.open()" class="btn-quiet">
-                {{ s.credits }}
-              </button>
             </div>
-          </div>
+          </section>
+        }
+
+        <!-- About: a quiet signature at the end of Settings. -->
+        <section class="flex flex-col items-center pb-2 pt-6 text-center" aria-labelledby="about">
+          <h2 id="about" class="sr-only">{{ s.about }}</h2>
+          <img
+            src="/assets/axis-symbol-dark.svg"
+            alt=""
+            width="48"
+            height="48"
+            class="size-12 rounded-md dark:hidden"
+          />
+          <img
+            src="/assets/axis-symbol-light.svg"
+            alt=""
+            width="48"
+            height="48"
+            class="hidden size-12 rounded-md dark:block"
+          />
+          <p class="mt-3 text-label-lg font-semibold">AXIS</p>
+          <p class="text-body-sm text-secondary tabular-nums">{{ s.version(version) }}</p>
+          <p class="mt-3 text-body-md">{{ t.tagline }}</p>
+          <p class="text-body-sm text-secondary">{{ t.philosophy }}</p>
+          <button type="button" (click)="creditsDialog.open()" class="btn-quiet mt-2">
+            {{ s.credits }}
+          </button>
         </section>
       </div>
     </section>

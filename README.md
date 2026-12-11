@@ -13,7 +13,7 @@ Project documentation (brief, decisions, Stitch references) lives outside this r
 - **Ambient sounds:** generative music (Lofi, Calm), nature (rain, ocean, forest, fireplace) and noise (white, brown), all synthesized live with Web Audio: no audio files, no streaming, never the same loop twice. Volume, and a limiter so nothing clips.
 - **End of a session:** a completion popup on any page (and in immersive mode) with the next step, the completion tone, and an optional system notification when AXIS is in the background. Settings can play the tone and send a test notification.
 - **History:** total focused time, sessions, weekly chart, sessions by day, delete with confirmation.
-- **Settings:** theme, language (English, Spanish, Catalan), focus defaults, completion sound, notifications, clear all data, about and install.
+- **Settings:** theme, language (English, Spanish, Catalan), focus defaults, completion sound, notifications, clear all data, an install card (a button where the browser supports it, instructions on iPhone and iPad, hidden once installed) and an about signature with credits.
 - **PWA:** installable and works offline after the first visit.
 
 ## Stack

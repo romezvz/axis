@@ -181,6 +181,9 @@ const en = {
     about: 'About',
     version: (v: string) => `Version ${v}`,
     install: 'Install app',
+    installTitle: 'Install AXIS',
+    installBody: 'Open it from your home screen, full screen and offline.',
+    installIos: 'On iPhone or iPad: tap Share, then “Add to Home Screen”.',
     credits: 'Credits & licenses',
     creditsItems: [
       { name: 'Inter', detail: 'Rasmus Andersson · SIL Open Font License 1.1' },
@@ -361,6 +364,9 @@ const es: Dictionary = {
     about: 'Acerca de',
     version: (v) => `Versión ${v}`,
     install: 'Instalar app',
+    installTitle: 'Instala AXIS',
+    installBody: 'Ábrela desde la pantalla de inicio, a pantalla completa y sin conexión.',
+    installIos: 'En iPhone o iPad: toca Compartir y luego «Añadir a pantalla de inicio».',
     credits: 'Créditos y licencias',
     creditsItems: [
       { name: 'Inter', detail: 'Rasmus Andersson · SIL Open Font License 1.1' },
@@ -537,6 +543,9 @@ const ca: Dictionary = {
     about: 'Quant a',
     version: (v) => `Versió ${v}`,
     install: "Instal·la l'app",
+    installTitle: 'Instal·la AXIS',
+    installBody: "Obre-la des de la pantalla d'inici, a pantalla completa i sense connexió.",
+    installIos: "A l'iPhone o l'iPad: toca Comparteix i després «Afegeix a la pantalla d'inici».",
     credits: 'Crèdits i llicències',
     creditsItems: [
       { name: 'Inter', detail: 'Rasmus Andersson · SIL Open Font License 1.1' },
