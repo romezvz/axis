@@ -7,6 +7,8 @@
     // Client-side routes (/history, /settings) are served index.html.
     "not_found_handling": "single-page-application"
   },
+  // Production address (Cloudflare creates its DNS record and certificate). workers.dev stays as a fallback.
+  "routes": [{ "pattern": "axis.romezvz.com", "custom_domain": true }],
   "workers_dev": true,
   "preview_urls": false
 }

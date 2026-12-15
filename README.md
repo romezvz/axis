@@ -61,7 +61,7 @@ Project documentation (brief, decisions, Stitch references) lives outside this r
 
 - **Layout:** one responsive DOM. Below 768 px: header and a bottom navigation above the safe area. From 768 px: navigation in the header and a footer with today's summary.
 - **Language menu:** "EN ⌄" menu button in the header, as in ROMEZVZ and PROOF ([language-menu.ts](src/app/ui/language-menu.ts)); Settings also offers the three languages.
-- **Sharing:** Open Graph and Twitter card tags in `index.html`, image in `public/og-image.png` (1200 × 630). Production URL: https://axis.romezvz.workers.dev/.
+- **Sharing:** Open Graph and Twitter card tags in `index.html`, image in `public/og-image.png` (1200 × 630). Production URL: https://axis.romezvz.com/ (https://axis.romezvz.workers.dev/ keeps working as a fallback).
 - **Theme:** `dark` class on `<html>`. Preference `light`, `dark` or `system` (default) in `axis-theme`; an inline script in `index.html` applies it, and the language (`axis-lang`), before first paint.
 - **Copy:** every UI string lives in [i18n.ts](src/app/core/i18n.ts); the `Dictionary` type makes a missing translation a build error. English is primary. Sentence case; title case only for navigation and mode names. The tagline stays in English in every language.
 - **Icons:** `<svg [appIcon]="'target'" class="size-4"></svg>`. To add one, copy its inner markup from [lucide-static](https://www.npmjs.com/package/lucide-static) into `ICONS` in [icon.ts](src/app/core/icon.ts).
