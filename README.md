@@ -67,7 +67,15 @@ Project documentation (brief, decisions, Stitch references) lives outside this r
 - **Icons:** `<svg [appIcon]="'target'" class="size-4"></svg>`. To add one, copy its inner markup from [lucide-static](https://www.npmjs.com/package/lucide-static) into `ICONS` in [icon.ts](src/app/core/icon.ts).
 - **Fonts:** Inter variable (OFL), self-hosted in `public/fonts`. The app makes no third-party requests.
 - **Colour use:** `muted` does not reach WCAG AA for small text; use `secondary`. Focus rings use `primary`.
-- **Accessibility:** skip link, `aria-current` navigation, 44 px touch targets on mobile, `role="timer"` and a polite live region for state changes, keyboard-operable radio groups, `prefers-reduced-motion` respected.
+- **Unknown addresses:** a 404 page of its own (`not-found/`, `noindex`) with a way back to Focus; Workers answer every path with the app (SPA mode).
+- **Headers:** `public/_headers` is the same file in PROOF, AXIS and LORE: HSTS, CSP limited to the own origin, COOP and the other security headers. Enabling Cloudflare Web Analytics needs `static.cloudflareinsights.com` and `cloudflareinsights.com` added to the CSP.
+- **Audio:** the AudioContext is created only when something is going to sound (a session starts, a sound is chosen), never at startup.
+- **Accessibility:** one `h1` per view, skip link, `aria-current` navigation, 44 px touch targets on mobile, `role="timer"` and a polite live region for state changes, keyboard-operable radio groups, `prefers-reduced-motion` respected.
+
+## Testing
+
+1. `npm run lint && npm test && npm run build` must pass.
+2. End-to-end: the Chrome suite (52 checks, with a shifted clock to complete real sessions) lives in the NOX project folder (`03_TECHNICAL/QA`). Run it against a local build or production.
 
 ## Commands
 
@@ -76,6 +84,7 @@ npm start          # dev server at http://localhost:4200
 npm run start:lan  # same, reachable from a phone on the local network
 npm run build      # production build in dist/axis/browser (with service worker)
 npm test           # unit tests (Vitest), single run
+npm run lint       # Prettier check + strict typecheck of app and specs
 npm run format     # Prettier over src
 npm run preview    # production build served locally by wrangler (http://localhost:8787)
 npm run deploy     # manual deploy; a push to main already deploys through Workers Builds
