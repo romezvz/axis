@@ -77,7 +77,8 @@ export class AmbientService {
   }
 
   private apply(sound: AmbientSound, volume: number): void {
-    const context = this.audio.get();
+    // With nothing to play, never create the audio context just to keep it silent (startup cost).
+    const context = sound === 'off' ? this.audio.existing() : this.audio.get();
     if (!context) return;
     if (sound !== 'off' && context.state !== 'running') {
       this.waiting.set(true);

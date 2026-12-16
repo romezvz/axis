@@ -18,6 +18,11 @@ export class AudioService {
     return this.context;
   }
 
+  /** The context if it already exists. Creating one costs a few hundred ms on slow phones. */
+  existing(): AudioContext | null {
+    return this.context;
+  }
+
   unlock(): void {
     const context = this.get();
     if (context?.state === 'suspended') void context.resume().catch(() => undefined);
