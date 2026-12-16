@@ -78,5 +78,5 @@ npm run build      # production build in dist/axis/browser (with service worker)
 npm test           # unit tests (Vitest), single run
 npm run format     # Prettier over src
 npm run preview    # production build served locally by wrangler (http://localhost:8787)
-npm run deploy     # build and deploy to Cloudflare Workers
+npm run deploy     # manual deploy; a push to main already deploys through Workers Builds
 ```
