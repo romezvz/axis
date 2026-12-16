@@ -46,3 +46,7 @@ Thumbs.db
 # Cloudflare Workers
 .wrangler/
 .dev.vars*
+
+# Local secrets
+.env
+.env.*
