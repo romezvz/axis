@@ -24,6 +24,7 @@ const en = {
     focus: 'AXIS — One thing at a time.',
     history: 'History — AXIS',
     settings: 'Settings — AXIS',
+    notFound: 'Page not found — AXIS',
   },
   header: {
     home: 'AXIS, Focus',
@@ -126,6 +127,11 @@ const en = {
     },
     groups: { music: 'Music', nature: 'Nature', noise: 'Noise' },
   },
+  notFound: {
+    title: 'Page not found',
+    body: 'This address doesn’t exist. Your focus is one tap away.',
+    back: 'Back to Focus',
+  },
   history: {
     title: 'History',
     subtitle: 'Make time count.',
@@ -206,6 +212,7 @@ const es: Dictionary = {
     focus: 'AXIS — One thing at a time.',
     history: 'Historial — AXIS',
     settings: 'Ajustes — AXIS',
+    notFound: 'Página no encontrada — AXIS',
   },
   header: {
     home: 'AXIS, Enfoque',
@@ -309,6 +316,11 @@ const es: Dictionary = {
     },
     groups: { music: 'Música', nature: 'Naturaleza', noise: 'Ruido' },
   },
+  notFound: {
+    title: 'Página no encontrada',
+    body: 'Esta dirección no existe. Tu concentración está a un toque.',
+    back: 'Volver a Enfoque',
+  },
   history: {
     title: 'Historial',
     subtitle: 'Haz que el tiempo cuente.',
@@ -387,6 +399,7 @@ const ca: Dictionary = {
     focus: 'AXIS — One thing at a time.',
     history: 'Historial — AXIS',
     settings: 'Ajustos — AXIS',
+    notFound: 'Pàgina no trobada — AXIS',
   },
   header: {
     home: 'AXIS, Enfocament',
@@ -488,6 +501,11 @@ const ca: Dictionary = {
       brown: 'Soroll marró',
     },
     groups: { music: 'Música', nature: 'Natura', noise: 'Soroll' },
+  },
+  notFound: {
+    title: 'Pàgina no trobada',
+    body: 'Aquesta adreça no existeix. La teva concentració és a un toc.',
+    back: 'Torna a Enfocament',
   },
   history: {
     title: 'Historial',

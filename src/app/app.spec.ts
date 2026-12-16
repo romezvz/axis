@@ -45,10 +45,10 @@ describe('App shell', () => {
     expect(currentLinks(await navigate('/history'))).toEqual(['History', 'History']);
   });
 
-  it('sends unknown URLs to Focus', async () => {
+  it('keeps unknown URLs and shows the 404 page, with no section marked as current', async () => {
     const root = await navigate('/missing');
 
-    expect(TestBed.inject(Router).url).toBe('/');
-    expect(currentLinks(root)).toEqual(['Focus', 'Focus']);
+    expect(TestBed.inject(Router).url).toBe('/missing');
+    expect(currentLinks(root)).toEqual([]);
   });
 });
