@@ -133,6 +133,7 @@ type View = 'setup' | 'running' | 'focusDone' | 'breakDone';
       <div class="flex w-full max-w-xl flex-col items-center text-center">
         @switch (view()) {
           @case ('setup') {
+            <h1 class="sr-only">{{ t.nav.focus }}</h1>
             @if (!immersive) {
               <div class="w-full md:w-auto">
                 <app-segmented

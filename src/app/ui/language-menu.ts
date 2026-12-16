@@ -30,7 +30,7 @@ import { LanguageService } from '../core/language.service';
     <button
       #trigger
       type="button"
-      [attr.aria-label]="i18n.t().header.language + ': ' + names[i18n.lang()]"
+      [attr.aria-label]="i18n.t().header.language + ': ' + i18n.lang().toUpperCase()"
       aria-haspopup="menu"
       [attr.aria-expanded]="open()"
       aria-controls="lang-menu"
