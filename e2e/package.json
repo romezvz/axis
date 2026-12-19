@@ -1,0 +1,12 @@
+{
+  "name": "axis-e2e",
+  "private": true,
+  "description": "End-to-end checks for AXIS in an installed Chrome.",
+  "scripts": {
+    "serve": "node serve.cjs ../dist/axis/browser 4330 spa",
+    "e2e": "node e2e.cjs"
+  },
+  "dependencies": {
+    "puppeteer-core": "^26.2.0"
+  }
+}

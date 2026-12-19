@@ -1,91 +1,113 @@
-# AXIS
+<p align="center">
+  <a href="https://axis.romezvz.com"><img src="public/og-image.png" alt="AXIS — One thing at a time. A focus timer showing 15:32 in a session" width="100%"></a>
+</p>
 
-One thing at a time. A minimal focus web app and PWA: start working, stay with one thing and set distractions aside. Free, private and local-first: no account, no backend, every piece of data stays in the browser.
+<p align="center">
+  <strong>One thing at a time.</strong><br>
+  <a href="https://axis.romezvz.com">axis.romezvz.com</a>
+</p>
 
-Project documentation (brief, decisions, Stitch references) lives outside this repository, in the NOX project folder.
+AXIS is a minimal focus timer: start working, stay with one thing and set distractions aside. Generative ambient sound, a place to park stray thoughts and a quiet history of your sessions. It is a free, installable web app and fully local-first: no account, no backend, every piece of data stays in your browser.
+
+<p align="center">
+  <img src="docs/screenshots/desktop.png" alt="AXIS focus screen on desktop with a 25 minute timer" width="600">
+  <img src="docs/screenshots/mobile.png" alt="AXIS focus screen on a phone" width="173">
+</p>
 
 ## Features
 
-- **Focus:** Quick Start (5 min, then keep going or finish), Timer (15/25/45/60/90 min) and Flow (counts up). Pause, resume, end early with confirmation.
-- **Breaks:** 5/10/15 min after a session, skippable.
-- **Immersive mode:** the same session without header, footer or navigation, fullscreen when available.
-- **Quick thought / Captured thoughts:** park a thought without leaving the session; a Thoughts button with the open count is always visible (top bar in immersive mode). Mark done, delete, clear completed.
-- **Ambient sounds:** generative music (Lofi, Calm), nature (rain, ocean, forest, fireplace) and noise (white, brown), all synthesized live with Web Audio: no audio files, no streaming, never the same loop twice. Volume, and a limiter so nothing clips.
-- **End of a session:** a completion popup on any page (and in immersive mode) with the next step, the completion tone, and an optional system notification when AXIS is in the background. Settings can play the tone and send a test notification.
-- **History:** total focused time, sessions, weekly chart, sessions by day, delete with confirmation.
-- **Settings:** theme, language (English, Spanish, Catalan), focus defaults, completion sound, notifications, clear all data, an install card (a button where the browser supports it, instructions on iPhone and iPad, hidden once installed) and an about signature with credits.
-- **PWA:** installable and works offline after the first visit.
+- **Three ways to focus:** Quick Start (5 minutes, then keep going or finish), Timer (15 to 90 minutes) and Flow (counts up). Pause, resume, or end early with confirmation.
+- **Breaks** of 5, 10 or 15 minutes after a session, always skippable.
+- **Immersive mode:** the same session with nothing else on screen, full screen when available.
+- **Quick thoughts:** park a thought without leaving the session and come back to it later.
+- **Ambient sound,** synthesised live with the Web Audio API: generative music (Lofi, Calm), nature (rain, ocean, forest, fireplace) and noise (white, brown). No audio files, no streaming, never the same loop twice.
+- **End of session:** a completion tone, the next step, and an optional system notification when AXIS is in the background.
+- **History:** total focused time, sessions, a weekly chart and sessions by day.
+- **Settings:** theme, language (English, Spanish, Catalan), focus defaults, sound, notifications, install, and clear all data.
+- **PWA:** installable, and works offline after the first visit.
 
-## Stack
+## Privacy
 
-- Angular 22 standalone components with signals, zoneless, client-side only. Routing with lazy-loaded pages. `@angular/service-worker` for offline support.
-- Tailwind CSS 3.4 ([tailwind.config.js](tailwind.config.js)) with the `forms` plugin.
-- TypeScript in strict mode, with strict templates.
-- Vitest unit tests, Prettier formatting, npm 11.
-- Cloudflare Workers static assets for hosting ([wrangler.jsonc](wrangler.jsonc)); security headers in [public/_headers](public/_headers).
-
-## Structure
-
-- [src/styles.css](src/styles.css): **design tokens** and shared component classes. Colours are RGB channels in CSS variables, one set on `:root` (light) and one on `.dark`, mapped by Tailwind to semantic names (`bg-background`, `bg-surface`, `text-secondary`, `border-border`, `bg-primary`…). Component classes: `btn-*`, `card`, `field`, `switch`, `icon-button`, `focus-ring`, `.app-dialog`.
-- [src/app/core/](src/app/core/)
-  - `storage.ts`: `storedSignal`, a signal mirrored in `localStorage` (`axis-*` keys) and synced across tabs.
-  - `i18n.ts` + `language.service.ts`: typed dictionaries for `en`, `es`, `ca`.
-  - `theme.service.ts`, `preferences.service.ts`, `audio.service.ts`, `immersive.service.ts`, `install.service.ts`.
-  - `notification.service.ts`: permission and system notifications (through the service worker registration when there is one, as Android requires).
-  - `format.ts`: clock and duration formatting, date helpers.
-  - `icon.ts`: inline Lucide icons. `title-strategy.ts`: translated tab titles, with the clock while a session runs.
-- [src/app/ui/](src/app/ui/): shell (`site-header`, `bottom-nav`, `site-footer`), `dialog` (native `<dialog>`: bottom sheet on mobile, modal from 768 px) and `segmented` (radio group with arrow keys).
-- [src/app/focus/](src/app/focus/)
-  - `session.ts`: the pure session model (create, pause, resume, end, settle, away time). No Angular, fully unit-tested.
-  - `focus-session.service.ts`: the current session, persistence, ticking and recording to history.
-  - `focus-page.ts`: setup, running, complete and break views, plus immersive layout.
-  - `completion-popup.ts`: the popup shown when a session runs out while AXIS is open (`FocusSessionService.finished`), mounted in the app shell.
-- [src/app/ambient/synth/](src/app/ambient/synth/): the sound engine, free of Angular so it can be rendered offline.
-  - `kit.ts`: voice lifecycle (fade in/out, stop everything) and helpers; `schedule()` composes ahead of the audio clock, so notes stay in time even when timers are throttled.
-  - `buffers.ts`: generated noise, crackle, rain and reverb impulses, made on first use.
-  - `music.ts`: Lofi (FM electric piano, bass, swung drums, vinyl, tape wobble) and Calm (pads, drone, chimes).
-  - `nature.ts`: rain, ocean, forest with varied birdsong, fireplace, white and brown noise.
-  - `index.ts`: menu groups and per-sound trims. Trims were set by rendering each sound offline and measuring RMS (−22 to −24 dBFS); re-measure after changing a sound.
-- [src/app/thoughts/](src/app/thoughts/), [src/app/ambient/](src/app/ambient/), [src/app/history/](src/app/history/), [src/app/settings/](src/app/settings/): one folder per feature.
+AXIS has no server-side code. Sessions, thoughts, history and preferences live in `localStorage` under `axis-*` keys and never leave your device; Settings can clear them all. There are no cookies, no analytics and no third-party requests: the font and icons are self-hosted. The end-to-end suite checks it.
 
 ## How the timer stays reliable
 
-- Time comes from timestamps (`accumulatedMs` plus `resumedAt`), never from counting ticks. The 250 ms interval only repaints, and only while a session is active.
-- The session is saved on every change, so it survives reloads and closed tabs. A countdown that ran out while the app was closed is completed at its exact due time.
-- Every tab shows the same session through the `storage` event. History entries are written by session id, so a session is never recorded twice.
-- An open-ended session (Flow, Quick Start continued) that was hidden for 30 minutes or more asks whether to keep or remove the time away.
-- A single timeout is also set for the exact end time: background tabs throttle repeating intervals, but a fresh timeout still fires close to time, so the chime and notification are not late. Phones suspend background pages, so there the notification can only arrive while AXIS is still running.
-- Sessions shorter than 10 seconds are not recorded; short ones show as seconds (`45s`). Breaks are never recorded. History also shows the session in progress, linked to Focus.
+- **Time comes from timestamps, not ticks.** Elapsed time is `accumulatedMs` plus the time since `resumedAt`. The 250 ms interval only repaints, and only while a session is active.
+- **Sessions survive anything.** The session is saved on every change, so it outlives reloads and closed tabs. A countdown that ran out while the app was closed is completed at its exact due time.
+- **Every tab agrees.** Tabs share the session through the `storage` event, and history entries are written by session id, so a session is never recorded twice.
+- **On time in the background.** Background tabs throttle repeating intervals, so a single timeout is also set for the exact end time; the chime and notification are not late.
+- **Honest time away.** An open-ended session that stayed hidden for 30 minutes or more asks whether to keep or remove the time away.
+- **The session model is pure.** [`session.ts`](src/app/focus/session.ts) has no Angular in it and is fully unit-tested.
 
-## Conventions
+The sound engine ([`src/app/ambient/synth/`](src/app/ambient/synth/)) is also free of Angular. It schedules notes ahead of the audio clock so they stay in time when timers are throttled, and each sound was level-matched by rendering it offline and measuring its RMS.
 
-- **Layout:** one responsive DOM. Below 768 px: header and a bottom navigation above the safe area. From 768 px: navigation in the header and a footer with today's summary.
-- **Language menu:** "EN ⌄" menu button in the header, as in ROMEZVZ and PROOF ([language-menu.ts](src/app/ui/language-menu.ts)); Settings also offers the three languages.
-- **Sharing:** Open Graph and Twitter card tags in `index.html`, image in `public/og-image.png` (1200 × 630). Production URL: https://axis.romezvz.com/ (https://axis.romezvz.workers.dev/ keeps working as a fallback).
-- **Theme:** `dark` class on `<html>`. Preference `light`, `dark` or `system` (default) in `axis-theme`; an inline script in `index.html` applies it, and the language (`axis-lang`), before first paint.
-- **Copy:** every UI string lives in [i18n.ts](src/app/core/i18n.ts); the `Dictionary` type makes a missing translation a build error. English is primary. Sentence case; title case only for navigation and mode names. The tagline stays in English in every language.
-- **Icons:** `<svg [appIcon]="'target'" class="size-4"></svg>`. To add one, copy its inner markup from [lucide-static](https://www.npmjs.com/package/lucide-static) into `ICONS` in [icon.ts](src/app/core/icon.ts).
-- **Fonts:** Inter variable (OFL), self-hosted in `public/fonts`. The app makes no third-party requests.
-- **Colour use:** `muted` does not reach WCAG AA for small text; use `secondary`. Focus rings use `primary`.
-- **Unknown addresses:** a 404 page of its own (`not-found/`, `noindex`) with a way back to Focus; Workers answer every path with the app (SPA mode).
-- **Headers:** `public/_headers` is the same file in PROOF, AXIS and LORE: HSTS, CSP limited to the own origin, COOP and the other security headers. Enabling Cloudflare Web Analytics needs `static.cloudflareinsights.com` and `cloudflareinsights.com` added to the CSP.
-- **Audio:** the AudioContext is created only when something is going to sound (a session starts, a sound is chosen), never at startup.
-- **Accessibility:** one `h1` per view, skip link, `aria-current` navigation, 44 px touch targets on mobile, `role="timer"` and a polite live region for state changes, keyboard-operable radio groups, `prefers-reduced-motion` respected.
+## Stack
 
-## Testing
+- [Angular 22](https://angular.dev): standalone components, signals, zoneless, client-side only, lazy-loaded routes, `@angular/service-worker`.
+- TypeScript in strict mode with strict templates.
+- [Tailwind CSS 3.4](https://tailwindcss.com) with design tokens as CSS variables for the light and dark themes.
+- Web Audio API, Notifications API, the native `<dialog>` element.
+- [Vitest](https://vitest.dev) unit tests, [Prettier](https://prettier.io), and a [Puppeteer](https://pptr.dev) end-to-end suite.
+- Hosted as static assets on [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/).
 
-1. `npm run lint && npm test && npm run build` must pass.
-2. End-to-end: the Chrome suite (52 checks, with a shifted clock to complete real sessions) lives in the NOX project folder (`03_TECHNICAL/QA`). Run it against a local build or production.
+## Getting started
+
+Requirements: Node.js 24 (see [`.nvmrc`](.nvmrc)) and npm 11.
+
+```bash
+git clone https://github.com/romezvz/axis.git
+cd axis
+npm ci
+npm start          # http://localhost:4200
+```
 
 ## Commands
 
 ```bash
 npm start          # dev server at http://localhost:4200
-npm run start:lan  # same, reachable from a phone on the local network
+npm run start:lan  # same, reachable from a phone on your network
 npm run build      # production build in dist/axis/browser (with service worker)
-npm test           # unit tests (Vitest), single run
-npm run lint       # Prettier check + strict typecheck of app and specs
-npm run format     # Prettier over src
-npm run preview    # production build served locally by wrangler (http://localhost:8787)
-npm run deploy     # manual deploy; a push to main already deploys through Workers Builds
+npm test           # unit tests, single run
+npm run lint       # Prettier check + strict type check of app and specs
+npm run format     # format src with Prettier
+npm run preview    # production build served by Wrangler at http://localhost:8787
 ```
+
+## Project structure
+
+```text
+src/
+├── styles.css            # design tokens (light and dark) and shared component classes
+└── app/
+    ├── core/             # storage-backed signals, i18n, theme, audio, notifications, formatting
+    ├── focus/            # session model, session service, focus page, completion popup
+    ├── ambient/synth/    # Web Audio sound engine (music, nature, noise)
+    ├── thoughts/  history/  settings/
+    └── ui/               # header, bottom navigation, footer, dialog, segmented control
+public/_headers           # security and caching headers for Cloudflare
+e2e/                      # end-to-end suite (Puppeteer + installed Chrome)
+```
+
+## Quality
+
+- **CI:** every push and pull request runs the Prettier check, the strict type check, the unit tests and a production build ([workflow](.github/workflows/ci.yml)).
+- **End-to-end:** 52 checks in a real Chrome, including complete timer sessions with a shifted clock, reloads mid-session, breaks, history, thoughts, ambient sound, immersive mode, privacy, layouts from 320 to 1920 px, accessible names and focus. See [`e2e/`](e2e/).
+- **Accessibility:** one `h1` per view, skip link, 44 px touch targets, `role="timer"` with a polite live region, keyboard-operable radio groups, and `prefers-reduced-motion` respected.
+- **Security:** a strict Content Security Policy limited to the app's own origin, HSTS, COOP and the usual hardening headers in [`public/_headers`](public/_headers). No runtime dependencies beyond Angular.
+- **Dependencies:** Dependabot opens grouped monthly updates.
+
+## Deployment
+
+The app is a static build. Production runs on Cloudflare Workers static assets ([`wrangler.jsonc`](wrangler.jsonc)) with single-page-app fallback, and deploys on every push to `main` through Workers Builds. To deploy your own copy, change the Worker `name` and remove the `routes` block in `wrangler.jsonc`.
+
+## Contributing
+
+Issues and suggestions are welcome. Pull requests are not being accepted for now. To report a vulnerability, see [SECURITY.md](SECURITY.md).
+
+## License
+
+The code is released under the [MIT License](LICENSE). The AXIS name, logo, wordmark and icons are not covered by it: see [BRAND.md](BRAND.md). The bundled font and icons keep their own licences, listed in [public/licenses.txt](public/licenses.txt).
+
+---
+
+<p align="center"><sub>Built by <a href="https://romezvz.com">ROMEZVZ</a> · part of a small family of free, private apps with <a href="https://github.com/romezvz/proof">PROOF</a> and <a href="https://github.com/romezvz/lore">LORE</a>.</sub></p>

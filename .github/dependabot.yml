@@ -1,0 +1,21 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    groups:
+      angular:
+        patterns: ['@angular/*', '@angular-devkit/*', 'typescript']
+      tooling:
+        patterns: ['*']
+        exclude-patterns: ['@angular/*', '@angular-devkit/*', 'typescript']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+  - package-ecosystem: npm
+    directory: /e2e
+    schedule:
+      interval: monthly
