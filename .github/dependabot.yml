@@ -12,9 +12,12 @@ updates:
         patterns: ['*']
         exclude-patterns: ['@angular/*', '@angular-devkit/*', 'typescript']
     ignore:
+      # Major versions need a migration: do them by hand (Angular with `ng update`).
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
       # Angular pins the supported TypeScript range; update it with `ng update`.
       - dependency-name: typescript
-        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+        update-types: ['version-update:semver-minor']
   - package-ecosystem: github-actions
     directory: /
     schedule:
