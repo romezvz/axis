@@ -25,7 +25,7 @@ import { LanguageService } from '../core/language.service';
       <p class="mt-3 text-label-sm text-secondary">404</p>
       <h1 class="text-headline-lg">{{ n.title }}</h1>
       <p class="max-w-sm text-balance text-body-md text-secondary">{{ n.body }}</p>
-      <a routerLink="/" class="btn-primary mt-2">{{ n.back }}</a>
+      <a routerLink="/focus" class="btn-primary mt-2">{{ n.back }}</a>
     </section>
   `,
 })

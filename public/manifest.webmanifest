@@ -4,7 +4,7 @@
   "short_name": "AXIS",
   "description": "A minimal focus timer to start working, stay with one thing and set distractions aside. Free, private, no account.",
   "lang": "en",
-  "start_url": "/",
+  "start_url": "/focus",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",

@@ -41,6 +41,12 @@ AXIS has no server-side code. Sessions, thoughts, history and preferences live i
 
 The sound engine ([`src/app/ambient/synth/`](src/app/ambient/synth/)) is also free of Angular. It schedules notes ahead of the audio clock so they stay in time when timers are throttled, and each sound was level-matched by rendering it offline and measuring its RMS.
 
+## The landing
+
+`/` is a quiet home page with a 25-minute timer counting down; the app starts at `/focus`. [`main.ts`](src/main.ts) picks one by path. The landing has its own small chunk and runs without the router or the session service, so it cannot start, finish or record anything. The installed app, and any browser with a session running or paused, goes straight to Focus.
+
+One clock, read from timestamps, drives the digits, the ring and the dot. With `prefers-reduced-motion` it waits at 25:00 until asked.
+
 ## Stack
 
 - [Angular 22](https://angular.dev): standalone components, signals, zoneless, client-side only, lazy-loaded routes, `@angular/service-worker`.
@@ -82,6 +88,7 @@ src/
     ├── core/             # storage-backed signals, i18n, theme, audio, notifications, formatting
     ├── focus/            # session model, session service, focus page, completion popup
     ├── ambient/synth/    # Web Audio sound engine (music, nature, noise)
+    ├── landing/          # home page at /, with its demonstration timer
     ├── thoughts/  history/  settings/
     └── ui/               # header, bottom navigation, footer, dialog, segmented control
 public/_headers           # security and caching headers for Cloudflare
@@ -91,7 +98,7 @@ e2e/                      # end-to-end suite (Puppeteer + installed Chrome)
 ## Quality
 
 - **CI:** every push and pull request runs the Prettier check, the strict type check, the unit tests and a production build ([workflow](.github/workflows/ci.yml)).
-- **End-to-end:** 52 checks in a real Chrome, including complete timer sessions with a shifted clock, reloads mid-session, breaks, history, thoughts, ambient sound, immersive mode, privacy, layouts from 320 to 1920 px, accessible names and focus. See [`e2e/`](e2e/).
+- **End-to-end:** 65 checks in a real Chrome, including the landing, complete timer sessions with a shifted clock, reloads mid-session, breaks, history, thoughts, ambient sound, immersive mode, privacy, layouts from 320 to 1920 px, accessible names and focus. See [`e2e/`](e2e/).
 - **Accessibility:** one `h1` per view, skip link, 44 px touch targets, `role="timer"` with a polite live region, keyboard-operable radio groups, and `prefers-reduced-motion` respected.
 - **Security:** a strict Content Security Policy limited to the app's own origin, HSTS, COOP and the usual hardening headers in [`public/_headers`](public/_headers). No runtime dependencies beyond Angular.
 - **Dependencies:** Dependabot opens grouped monthly updates.

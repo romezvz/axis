@@ -1,7 +1,7 @@
 /**
  * Interface copy in English (default), Spanish and Catalan. Voice from the Stitch design system:
- * precise and calm, sentence case, no exclamation marks. The tagline and the philosophy line are
- * brand statements and stay in English in every language.
+ * precise and calm, sentence case, no exclamation marks. The philosophy line is a brand
+ * statement and stays in English in every language.
  */
 
 export const LANGS = ['en', 'es', 'ca'] as const;
@@ -13,12 +13,12 @@ export const LOCALES: Record<Lang, string> = { en: 'en-US', es: 'es-ES', ca: 'ca
 export const LANG_NAMES: Record<Lang, string> = { en: 'English', es: 'Español', ca: 'Català' };
 
 const BRAND = {
-  tagline: 'One thing at a time.',
   philosophy: 'Free. Private. Intentional.',
 };
 
 const en = {
   ...BRAND,
+  tagline: 'One thing at a time.',
   nav: { focus: 'Focus', history: 'History', settings: 'Settings' },
   titles: {
     focus: 'AXIS — One thing at a time.',
@@ -34,6 +34,14 @@ const en = {
     toDark: 'Switch to dark theme',
     toLight: 'Switch to light theme',
     immersive: 'Enter immersive mode',
+  },
+  landing: {
+    description: 'A minimal space for deep focus.',
+    free: 'Free. No account needed.',
+    signature: 'Made by ROMEZVZ',
+    timer: 'A 25-minute AXIS timer counting down',
+    pause: 'Pause the animation',
+    play: 'Play the animation',
   },
   footer: { today: 'Today', focused: 'focused' },
   sessions: (n: number) => (n === 1 ? '1 session' : `${n} sessions`),
@@ -207,9 +215,10 @@ export type Dictionary = typeof en;
 
 const es: Dictionary = {
   ...BRAND,
+  tagline: 'Una cosa a la vez.',
   nav: { focus: 'Enfoque', history: 'Historial', settings: 'Ajustes' },
   titles: {
-    focus: 'AXIS — One thing at a time.',
+    focus: 'AXIS — Una cosa a la vez.',
     history: 'Historial — AXIS',
     settings: 'Ajustes — AXIS',
     notFound: 'Página no encontrada — AXIS',
@@ -223,13 +232,21 @@ const es: Dictionary = {
     toLight: 'Cambiar al tema claro',
     immersive: 'Entrar en modo inmersivo',
   },
+  landing: {
+    description: 'Un espacio para concentrarte sin distracciones.',
+    free: 'Gratis. Sin cuenta.',
+    signature: 'Creado por ROMEZVZ',
+    timer: 'Un temporizador de AXIS de 25 minutos en cuenta atrás',
+    pause: 'Pausar la animación',
+    play: 'Reproducir la animación',
+  },
   footer: { today: 'Hoy', focused: 'de enfoque' },
   sessions: (n) => (n === 1 ? '1 sesión' : `${n} sesiones`),
   modes: { quick: 'Inicio rápido', timer: 'Temporizador', flow: 'Flujo' },
   common: { cancel: 'Cancelar', close: 'Cerrar', delete: 'Eliminar' },
   focus: {
     modeLabel: 'Modo de enfoque',
-    intentionLabel: 'Intención de la sesión (opcional)',
+    intentionLabel: 'Objetivo de la sesión (opcional)',
     intentionPlaceholder: '¿En qué estás trabajando?',
     durationLabel: 'Duración de la sesión',
     quickHint: 'Solo empieza.',
@@ -247,16 +264,16 @@ const es: Dictionary = {
     complete: 'Sesión completada.',
     ended: 'Sesión terminada.',
     started: 'Ya has empezado.',
-    keepGoing: '¿Sigues?',
+    keepGoing: '¿Quieres seguir?',
     startBreak: 'Tomar un descanso',
     breakLength: 'Duración del descanso',
-    keepFocusing: 'Seguir enfocado',
+    keepFocusing: 'Seguir concentrándote',
     doneForNow: 'Terminar por ahora',
     flowSession: 'Sesión de flujo',
     breakComplete: 'Descanso completado',
-    readyToFocus: '¿Listo para enfocarte?',
+    readyToFocus: '¿Listo para concentrarte?',
     focusedTime: 'Tiempo de enfoque',
-    reviewThoughts: (n) => `Revisar pensamientos capturados (${n})`,
+    reviewThoughts: (n) => `Revisar pensamientos anotados (${n})`,
     endTitle: '¿Terminar esta sesión?',
     currentFocused: 'Tiempo de enfoque actual:',
     endAndSave: 'Terminar y guardar',
@@ -264,29 +281,31 @@ const es: Dictionary = {
     tooShort: 'Las sesiones de menos de 10 segundos no se guardan.',
     discard: 'Descartar sesión',
     awayTitle: (time) => `Has estado fuera ${time}.`,
-    awayBody: '¿Cuento ese tiempo en esta sesión?',
-    keepTime: 'Mantener el tiempo',
-    removeTime: 'Quitar el tiempo fuera',
+    awayBody: '¿Quieres contar ese tiempo en esta sesión?',
+    keepTime: 'Contar ese tiempo',
+    removeTime: 'Quitar ese tiempo',
     exit: 'Salir',
     exitLabel: 'Salir del modo inmersivo',
   },
   thoughts: {
     quick: 'Pensamiento rápido',
-    hint: 'Anótalo y vuelve al enfoque.',
+    hint: 'Anótalo y vuelve a concentrarte.',
     label: 'Pensamiento',
     placeholder: '¿Qué tienes en mente?',
     save: 'Guardar',
     shortcut: (keys) => `${keys} para guardar`,
     list: 'Pensamientos',
     listLabel: (n) =>
-      n === 0 ? 'Pensamientos capturados' : `Pensamientos capturados, ${n} pendientes`,
-    captured: (n) => `Pensamientos capturados (${n})`,
-    title: 'Pensamientos capturados',
+      n === 0
+        ? 'Pensamientos anotados'
+        : `Pensamientos anotados, ${n} ${n === 1 ? 'pendiente' : 'pendientes'}`,
+    captured: (n) => `Pensamientos anotados (${n})`,
+    title: 'Pensamientos anotados',
     clearCompleted: 'Borrar completados',
     newThought: 'Nuevo pensamiento',
     done: 'Hecho',
     remove: 'Eliminar pensamiento',
-    emptyTitle: 'Aún no has capturado nada.',
+    emptyTitle: 'Aún no has anotado nada.',
     emptyBody: 'Cuando algo te distraiga, anótalo aquí y vuelve a ello más tarde.',
   },
   notify: {
@@ -333,13 +352,13 @@ const es: Dictionary = {
     recent: 'Sesiones recientes',
     today: 'Hoy',
     yesterday: 'Ayer',
-    noIntention: 'Sin intención',
+    noIntention: 'Sin título',
     deleteLabel: (name) => `Eliminar sesión: ${name}`,
     deleteTitle: '¿Eliminar esta sesión?',
     deleteBody: 'Se quitará de tu historial.',
-    emptyTitle: 'Tu enfoque empieza aquí.',
+    emptyTitle: 'Tu concentración empieza aquí.',
     emptyBody: 'Completa tu primera sesión para empezar a construir tu historial.',
-    startFocusing: 'Empezar a enfocarte',
+    startFocusing: 'Empezar a concentrarte',
     periodEmpty: 'No hay sesiones en este periodo.',
   },
   settings: {
@@ -367,11 +386,11 @@ const es: Dictionary = {
       'Este navegador no puede mostrar notificaciones. En iPhone, añade antes AXIS a la pantalla de inicio.',
     data: 'Datos y privacidad',
     dataBody:
-      'Tu historial, tus pensamientos capturados y tus preferencias se quedan en este dispositivo. No se envía nada.',
+      'Tu historial, tus pensamientos anotados y tus preferencias se quedan en este dispositivo. No se envía nada.',
     clearAll: 'Borrar todos los datos',
     clearTitle: '¿Borrar todos los datos?',
     clearBody:
-      'Se eliminarán de forma permanente tu historial de enfoque, tus pensamientos capturados y tus preferencias guardadas en este dispositivo.',
+      'Se eliminarán de forma permanente tu historial de enfoque, tus pensamientos anotados y tus preferencias guardadas en este dispositivo.',
     cannotUndo: 'Esta acción no se puede deshacer.',
     about: 'Acerca de',
     version: (v) => `Versión ${v}`,
@@ -394,9 +413,10 @@ const es: Dictionary = {
 
 const ca: Dictionary = {
   ...BRAND,
+  tagline: 'Una cosa cada vegada.',
   nav: { focus: 'Enfocament', history: 'Historial', settings: 'Ajustos' },
   titles: {
-    focus: 'AXIS — One thing at a time.',
+    focus: 'AXIS — Una cosa cada vegada.',
     history: 'Historial — AXIS',
     settings: 'Ajustos — AXIS',
     notFound: 'Pàgina no trobada — AXIS',
@@ -410,13 +430,22 @@ const ca: Dictionary = {
     toLight: 'Canvia al tema clar',
     immersive: 'Entra al mode immersiu',
   },
+  landing: {
+    // \u2060 (word joiner): no line break after the hyphen.
+    description: 'Un espai per concentrar-\u2060te sense distraccions.',
+    free: 'Gratis. Sense compte.',
+    signature: 'Creat per ROMEZVZ',
+    timer: 'Un temporitzador d’AXIS de 25 minuts en compte enrere',
+    pause: "Posa en pausa l'animació",
+    play: "Reprodueix l'animació",
+  },
   footer: { today: 'Avui', focused: "d'enfocament" },
   sessions: (n) => (n === 1 ? '1 sessió' : `${n} sessions`),
   modes: { quick: 'Inici ràpid', timer: 'Temporitzador', flow: 'Flux' },
   common: { cancel: 'Cancel·la', close: 'Tanca', delete: 'Elimina' },
   focus: {
     modeLabel: "Mode d'enfocament",
-    intentionLabel: 'Intenció de la sessió (opcional)',
+    intentionLabel: 'Objectiu de la sessió (opcional)',
     intentionPlaceholder: 'En què estàs treballant?',
     durationLabel: 'Durada de la sessió',
     quickHint: 'Només comença.',
@@ -434,16 +463,16 @@ const ca: Dictionary = {
     complete: 'Sessió completada.',
     ended: 'Sessió acabada.',
     started: 'Ja has començat.',
-    keepGoing: 'Continues?',
+    keepGoing: 'Vols continuar?',
     startBreak: 'Fes un descans',
     breakLength: 'Durada del descans',
-    keepFocusing: 'Continua enfocat',
+    keepFocusing: 'Continua concentrant-te',
     doneForNow: 'Prou per ara',
     flowSession: 'Sessió de flux',
     breakComplete: 'Descans completat',
-    readyToFocus: 'A punt per enfocar-te?',
+    readyToFocus: 'A punt per concentrar-te?',
     focusedTime: "Temps d'enfocament",
-    reviewThoughts: (n) => `Revisa els pensaments capturats (${n})`,
+    reviewThoughts: (n) => `Revisa els pensaments anotats (${n})`,
     endTitle: 'Vols acabar aquesta sessió?',
     currentFocused: "Temps d'enfocament actual:",
     endAndSave: 'Acaba i desa',
@@ -451,28 +480,31 @@ const ca: Dictionary = {
     tooShort: 'Les sessions de menys de 10 segons no es desen.',
     discard: 'Descarta la sessió',
     awayTitle: (time) => `Has estat fora ${time}.`,
-    awayBody: 'Comptem aquest temps en aquesta sessió?',
-    keepTime: 'Mantén el temps',
-    removeTime: 'Treu el temps fora',
+    awayBody: 'Vols comptar aquest temps en aquesta sessió?',
+    keepTime: 'Compta aquest temps',
+    removeTime: 'Treu aquest temps',
     exit: 'Surt',
     exitLabel: 'Surt del mode immersiu',
   },
   thoughts: {
     quick: 'Pensament ràpid',
-    hint: "Anota-ho i torna a l'enfocament.",
+    hint: 'Anota-ho i torna a concentrar-te.',
     label: 'Pensament',
     placeholder: 'Què tens al cap?',
     save: 'Desa',
     shortcut: (keys) => `${keys} per desar`,
     list: 'Pensaments',
-    listLabel: (n) => (n === 0 ? 'Pensaments capturats' : `Pensaments capturats, ${n} pendents`),
-    captured: (n) => `Pensaments capturats (${n})`,
-    title: 'Pensaments capturats',
+    listLabel: (n) =>
+      n === 0
+        ? 'Pensaments anotats'
+        : `Pensaments anotats, ${n} ${n === 1 ? 'pendent' : 'pendents'}`,
+    captured: (n) => `Pensaments anotats (${n})`,
+    title: 'Pensaments anotats',
     clearCompleted: 'Esborra els completats',
     newThought: 'Pensament nou',
     done: 'Fet',
     remove: 'Elimina el pensament',
-    emptyTitle: 'Encara no has capturat res.',
+    emptyTitle: 'Encara no has anotat res.',
     emptyBody: 'Quan alguna cosa et distregui, anota-la aquí i torna-hi més tard.',
   },
   notify: {
@@ -519,13 +551,13 @@ const ca: Dictionary = {
     recent: 'Sessions recents',
     today: 'Avui',
     yesterday: 'Ahir',
-    noIntention: 'Sense intenció',
+    noIntention: 'Sense títol',
     deleteLabel: (name) => `Elimina la sessió: ${name}`,
     deleteTitle: 'Vols eliminar aquesta sessió?',
     deleteBody: 'Es traurà del teu historial.',
-    emptyTitle: 'El teu enfocament comença aquí.',
+    emptyTitle: 'La teva concentració comença aquí.',
     emptyBody: 'Completa la primera sessió per començar a construir el teu historial.',
-    startFocusing: 'Comença a enfocar-te',
+    startFocusing: 'Comença a concentrar-te',
     periodEmpty: 'No hi ha sessions en aquest període.',
   },
   settings: {
@@ -552,11 +584,11 @@ const ca: Dictionary = {
       "Aquest navegador no pot mostrar notificacions. A l'iPhone, afegeix abans AXIS a la pantalla d'inici.",
     data: 'Dades i privadesa',
     dataBody:
-      "El teu historial, els pensaments capturats i les preferències es queden en aquest dispositiu. No s'envia res.",
+      "El teu historial, els pensaments anotats i les preferències es queden en aquest dispositiu. No s'envia res.",
     clearAll: 'Esborra totes les dades',
     clearTitle: 'Vols esborrar totes les dades?',
     clearBody:
-      "S'eliminaran permanentment l'historial d'enfocament, els pensaments capturats i les preferències desades en aquest dispositiu.",
+      "S'eliminaran permanentment l'historial d'enfocament, els pensaments anotats i les preferències desades en aquest dispositiu.",
     cannotUndo: 'Aquesta acció no es pot desfer.',
     about: 'Quant a',
     version: (v) => `Versió ${v}`,

@@ -24,21 +24,21 @@ describe('App shell', () => {
   }
 
   it('renders both navigations with the three sections', async () => {
-    const root = await navigate('/');
+    const root = await navigate('/focus');
     const navs = root.querySelectorAll('nav[aria-label="Primary"]');
 
     expect(navs.length).toBe(2);
     navs.forEach((nav) =>
       expect(Array.from(nav.querySelectorAll('a'), (a) => a.getAttribute('href'))).toEqual([
-        '/',
+        '/focus',
         '/history',
         '/settings',
       ]),
     );
   });
 
-  it('marks Focus as current on the root URL', async () => {
-    expect(currentLinks(await navigate('/'))).toEqual(['Focus', 'Focus']);
+  it('marks Focus as current on /focus', async () => {
+    expect(currentLinks(await navigate('/focus'))).toEqual(['Focus', 'Focus']);
   });
 
   it('marks only History as current on /history', async () => {

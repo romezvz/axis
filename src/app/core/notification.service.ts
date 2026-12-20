@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, inject, signal } from '@angular/core';
+import { FOCUS_PATH } from './navigation';
 
 export type NotificationPermissionState = NotificationPermission | 'unsupported';
 
@@ -43,7 +44,9 @@ export class NotificationService {
       tag: 'axis-session',
       renotify: true,
       // Read by Angular's service worker: a click focuses AXIS or opens it.
-      data: { onActionClick: { default: { operation: 'focusLastFocusedOrOpen', url: '/' } } },
+      data: {
+        onActionClick: { default: { operation: 'focusLastFocusedOrOpen', url: FOCUS_PATH } },
+      },
     };
     try {
       // Android only shows notifications through a service worker registration.

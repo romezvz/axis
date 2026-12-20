@@ -4,7 +4,7 @@ const puppeteer = require('puppeteer-core');
 
 const BASE = process.argv[2] || 'http://localhost:4330';
 const ORIGIN = new URL(BASE).origin;
-const ROUTES = ['/', '/history', '/settings'];
+const ROUTES = ['/focus', '/history', '/settings'];
 const results = [];
 const check = (name, ok, detail = '') => {
   results.push({ name, ok: !!ok });
@@ -81,7 +81,7 @@ function defaultChrome() {
   check('404 asks not to be indexed', (await page.$('meta[name="robots"][content="noindex"]')) !== null);
   await clickText('a', /Back to Focus/);
   await sleep(300);
-  check('404 leads back to Focus', (await path()) === '/' && (await page.$('meta[name="robots"]')) === null);
+  check('404 leads back to Focus', (await path()) === '/focus' && (await page.$('meta[name="robots"]')) === null);
   check('Focus title', (await page.title()) === 'AXIS — One thing at a time.');
 
   // 2. Navigation: bottom nav on mobile, header nav on desktop
@@ -97,7 +97,7 @@ function defaultChrome() {
   check('empty history shows its start state', (await go('/history')) && (await text('h1')) === 'Your focus starts here.');
 
   // 3. Timer session: start, pause, resume, complete, break, history
-  await go('/');
+  await go('/focus');
   await clickText('[role="radio"]', /^\s*Timer\s*$/);
   await sleep(200);
   await clickText('[role="radio"]', /^\s*15m\s*$/);
@@ -153,7 +153,7 @@ function defaultChrome() {
   check('session deleted', (await text('h1')) === 'Your focus starts here.');
 
   // 5. Quick Start and ending early
-  await go('/');
+  await go('/focus');
   await clickText('[role="radio"]', /Quick Start/);
   await clickText('button', /Start focus/);
   await sleep(500);
@@ -224,7 +224,7 @@ function defaultChrome() {
   await sleep(300);
   await clickText('[role="radio"]', /^\s*Flow\s*$/);
   await sleep(200);
-  await go('/');
+  await go('/focus');
   check('default mode used on Focus', /Find your rhythm\./.test(await page.evaluate(() => document.body.innerText)));
   await go('/settings');
   check('version shown', /Version \d+\.\d+\.\d+/.test(await page.evaluate(() => document.body.innerText)));
@@ -248,16 +248,17 @@ function defaultChrome() {
 
   // 11. Layout and accessibility basics
   const overflow = [];
-  for (const w of [320, 375, 390, 600, 768, 820, 1024, 1280, 1440, 1920]) {
-    await page.setViewport({ width: w, height: 900 });
-    for (const r of ROUTES) {
-      await go(r);
+  for (const r of ['/', ...ROUTES]) {
+    await go(r);
+    for (const w of [320, 375, 390, 600, 768, 820, 1024, 1280, 1440, 1920]) {
+      await page.setViewport({ width: w, height: 900 });
+      await sleep(100);
       if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) overflow.push(`${w}${r}`);
     }
   }
   check('no horizontal scroll 320–1920', overflow.length === 0, overflow.join(' '));
   await page.setViewport({ width: 390, height: 844 });
-  await go('/');
+  await go('/focus');
   const unnamed = await page.$$eval('button, input, select, textarea, a[href]', (els) =>
     els
       .filter((e) => {
@@ -277,7 +278,91 @@ function defaultChrome() {
   });
   check('visible focus ring', ring);
 
-  // 12. Service worker, console and network
+  // 12. Landing
+  const landing = await go('/');
+  await page.evaluate(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+  });
+  const clock = () => text('[data-clock]');
+  const CTA = 'main a[href="/focus"]';
+  check('landing at / with one h1 and the way in', landing.status() === 200 && (await path()) === '/' && (await text('h1')) === 'One thing at a time.' && (await page.$$('h1')).length === 1 && (await page.$(CTA)) !== null);
+  const below = [];
+  for (const [w, h] of [[320, 568], [360, 640], [390, 664], [390, 844], [768, 1024], [1280, 720], [1440, 900]]) {
+    await page.setViewport({ width: w, height: h });
+    await sleep(100);
+    if (!(await page.$eval(CTA, (a) => a.getBoundingClientRect().bottom <= innerHeight))) below.push(w + 'x' + h);
+  }
+  check('call to action on screen without scrolling', below.length === 0, below.join(' '));
+  await page.setViewport({ width: 390, height: 844 });
+  await go('/');
+  // Digits, ring and dot read in the same frame, with their real time. All in seconds left.
+  const sample = () =>
+    page.evaluate(() => {
+      const digits = document.querySelector('[data-clock]');
+      const [m, s] = digits.textContent.trim().split(':').map(Number);
+      const angle = Number(/rotate\(([\d.]+)/.exec(document.querySelector('[data-dot]').getAttribute('transform'))[1]);
+      return {
+        at: performance.now() / 1000,
+        digits: m * 60 + s,
+        ring: Number(document.querySelector('[data-ring]').getAttribute('stroke-dashoffset')) - 1500,
+        dot: 1500 - (angle / 360) * 1500,
+      };
+    });
+  const a = await sample();
+  await sleep(5000);
+  const b = await sample();
+  check('countdown starts at 25:00 and keeps real time', a.digits >= 1495 && Math.abs(a.ring - b.ring - (b.at - a.at)) < 0.25, (a.ring - b.ring).toFixed(2) + 's in ' + (b.at - a.at).toFixed(2) + 's');
+  check('digits, ring and dot agree', [a, b].every((x) => Math.ceil(x.ring - 1e-6) === x.digits && Math.abs(x.ring - x.dot) < 0.01));
+  await page.click('button[aria-label="Pause the animation"]');
+  const held = await clock();
+  await sleep(1500);
+  check('pause stops it', (await clock()) === held);
+  await page.click('button[aria-label="Play the animation"]');
+  await sleep(1500);
+  check('resume continues', (await clock()) < held);
+  check('landing writes nothing', (await page.evaluate(() => localStorage.length)) === 0);
+  await page.click('app-language-menu button');
+  await sleep(200);
+  await clickText('[role="menuitemradio"]', /Español/);
+  await page.click('app-theme-toggle button');
+  await sleep(200);
+  const dark = () => page.$eval('html', (h) => h.classList.contains('dark'));
+  const chosen = await dark();
+  check('landing in Spanish', (await text('h1')) === 'Una cosa a la vez.' && (await page.title()) === 'AXIS — Una cosa a la vez.' && /Un espacio para concentrarte sin distracciones/.test(await text('main')));
+  await page.click(CTA);
+  await page.waitForSelector('app-focus-page');
+  await sleep(500);
+  check('the way in opens Focus without starting a session', (await path()) === '/focus' && (await page.$('[role="timer"]')) === null);
+  check('language and theme carried to the app', (await page.$eval('html', (h) => h.lang)) === 'es' && (await dark()) === chosen);
+  await page.evaluate(() => localStorage.setItem('axis-lang', 'en'));
+  await go('/focus');
+  await clickText('button', /Start focus/);
+  await sleep(500);
+  await go('/');
+  check('a running session goes before the landing', (await path()) === '/focus' && (await page.$('[role="timer"]')) !== null);
+  const visit = async (setup) => {
+    const p = await (await browser.createBrowserContext()).newPage();
+    p.on('pageerror', (e) => errors.push(e.message));
+    await setup(p);
+    await p.goto(BASE + '/', { waitUntil: 'networkidle0' });
+    await sleep(1500);
+    return p;
+  };
+  const app = await visit((p) =>
+    p.evaluateOnNewDocument(() => {
+      const real = window.matchMedia.bind(window);
+      window.matchMedia = (q) => real(q.includes('standalone') ? 'all' : q);
+    }),
+  );
+  check('the installed app starts at Focus, also from /', (await app.evaluate(() => location.pathname)) === '/focus' && (await app.$('app-focus-page')) !== null);
+  await app.close();
+  const calm = await visit((p) => p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]));
+  check('reduced motion waits at 25:00', (await calm.$eval('[data-clock]', (e) => e.textContent.trim())) === '25:00' && (await calm.$('button[aria-label="Play the animation"]')) !== null);
+  await calm.close();
+  await page.bringToFront();
+
+  // 13. Service worker, console and network
   const sw = await page.evaluate(async () => {
     const r = await Promise.race([navigator.serviceWorker.ready, new Promise((x) => setTimeout(() => x(null), 40000))]);
     return r?.active?.state ?? 'none';

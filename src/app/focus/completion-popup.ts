@@ -13,6 +13,7 @@ import { Router } from '@angular/router';
 import { formatDuration } from '../core/format';
 import { Icon } from '../core/icon';
 import { LanguageService } from '../core/language.service';
+import { FOCUS_PATH } from '../core/navigation';
 import { PreferencesService } from '../core/preferences.service';
 import { Dialog } from '../ui/dialog';
 import { FocusSessionService } from './focus-session.service';
@@ -122,7 +123,7 @@ export class CompletionPopup {
   protected act(step: () => void): void {
     step.call(this.focus);
     this.focus.finished.set(null);
-    if (this.router.url !== '/') void this.router.navigateByUrl('/');
+    if (this.router.url !== FOCUS_PATH) void this.router.navigateByUrl(FOCUS_PATH);
   }
 
   protected startBreak(): void {

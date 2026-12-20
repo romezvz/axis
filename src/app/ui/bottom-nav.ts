@@ -21,7 +21,6 @@ import { NAV_ITEMS } from '../core/navigation';
             <a
               [routerLink]="item.path"
               routerLinkActive="active"
-              [routerLinkActiveOptions]="{ exact: item.exact }"
               ariaCurrentWhenActive="page"
               class="focus-ring flex min-h-11 flex-col items-center justify-center gap-1 rounded-sm py-2 text-label-sm text-secondary transition-colors duration-state-change ease-state-change aria-[current=page]:text-on-surface"
             >

@@ -3,8 +3,10 @@ import { TitleKey } from './core/title-strategy';
 
 /** `title` holds a key of `Dictionary['titles']`; AxisTitleStrategy translates it. */
 export const routes: Routes = [
+  // Only reached when the app takes over from the landing (see main.ts).
+  { path: '', pathMatch: 'full', redirectTo: 'focus' },
   {
-    path: '',
+    path: 'focus',
     title: 'focus' satisfies TitleKey,
     loadComponent: () => import('./focus/focus-page').then((m) => m.FocusPage),
   },

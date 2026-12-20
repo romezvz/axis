@@ -48,7 +48,7 @@ interface DayBar {
       <!-- The running session is recorded when it ends; show it meanwhile so History never looks stale. -->
       <div class="mx-auto w-full max-w-3xl px-5 pt-6 md:px-6 md:pt-10">
         <a
-          routerLink="/"
+          routerLink="/focus"
           class="card focus-ring flex items-center justify-between gap-4 p-4 transition-colors duration-state-change hover:border-border-strong"
         >
           <span class="flex min-w-0 items-center gap-3">
@@ -83,7 +83,7 @@ interface DayBar {
         </span>
         <h1 class="mt-3 text-headline-lg">{{ h.emptyTitle }}</h1>
         <p class="max-w-sm text-body-md text-secondary">{{ h.emptyBody }}</p>
-        <a routerLink="/" class="btn-primary mt-2">
+        <a routerLink="/focus" class="btn-primary mt-2">
           <svg appIcon="play" class="size-4"></svg>{{ h.startFocusing }}
         </a>
       </section>
