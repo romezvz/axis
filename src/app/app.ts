@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { ImmersiveService } from './core/immersive.service';
+import { OpeningService } from './core/opening.service';
 import { CompletionPopup } from './focus/completion-popup';
 import { FocusSessionService } from './focus/focus-session.service';
 import { LanguageService } from './core/language.service';
+import { Opening } from './ui/opening';
 import { SiteFooter } from './ui/site-footer';
 import { SiteHeader } from './ui/site-header';
 
@@ -13,7 +15,7 @@ import { SiteHeader } from './ui/site-header';
  */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, SiteHeader, SiteFooter, CompletionPopup],
+  imports: [RouterOutlet, SiteHeader, SiteFooter, CompletionPopup, Opening],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex min-h-dvh flex-col' },
   template: `
@@ -29,16 +31,20 @@ import { SiteHeader } from './ui/site-header';
       <app-site-header />
     }
     <main #main id="main" tabindex="-1" class="flex flex-1 flex-col outline-none">
-      <router-outlet />
+      <router-outlet (activate)="opening.ready.set(true)" />
     </main>
     @if (shell && !focus.session()) {
       <app-site-footer />
     }
     <app-completion-popup />
+    @if (opening.playing() && !focus.session()) {
+      <app-opening />
+    }
   `,
 })
 export class App {
   protected readonly i18n = inject(LanguageService);
   protected readonly focus = inject(FocusSessionService);
   protected readonly immersive = inject(ImmersiveService);
+  protected readonly opening = inject(OpeningService);
 }

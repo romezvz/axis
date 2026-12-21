@@ -17,6 +17,12 @@ export function isIos(userAgent: string, touchPoints: number): boolean {
   return ios && !/Instagram|FBAN|FBAV/.test(userAgent);
 }
 
+/** Opened from its icon rather than in a browser tab. */
+export function runsInstalled(view: Window | null): boolean {
+  const standalone = (view?.navigator as { standalone?: boolean } | undefined)?.standalone;
+  return standalone === true || (view?.matchMedia?.('(display-mode: standalone)').matches ?? false);
+}
+
 /**
  * Installing the app on phones and tablets, only when the person asks for it. The same file in
  * PROOF, AXIS and LORE. index.html keeps the browser's offer, which may come before the app starts.
@@ -26,7 +32,7 @@ export class InstallService {
   private readonly view = inject(DOCUMENT).defaultView as
     (Window & { installEvent?: InstallEvent }) | null;
   private readonly offer = signal(this.view?.installEvent ?? null);
-  private readonly installed = signal(this.runsInstalled());
+  private readonly installed = signal(runsInstalled(this.view));
   private readonly touch = this.view?.matchMedia?.('(pointer: coarse)').matches ?? false;
   private readonly ios = isIos(
     this.view?.navigator.userAgent ?? '',
@@ -61,13 +67,5 @@ export class InstallService {
     if (this.view) delete this.view.installEvent;
     await event.prompt();
     if ((await event.userChoice).outcome === 'accepted') this.installed.set(true);
-  }
-
-  private runsInstalled(): boolean {
-    const standalone = (this.view?.navigator as { standalone?: boolean } | undefined)?.standalone;
-    return (
-      standalone === true ||
-      (this.view?.matchMedia?.('(display-mode: standalone)').matches ?? false)
-    );
   }
 }

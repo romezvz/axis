@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="utf-8" />
     <script>
@@ -21,7 +21,7 @@
       name="description"
       content="A minimal focus timer to start working, stay with one thing and set distractions aside. Free, private, no account."
     />
-    <meta name="theme-color" content="#F5F7FA" />
+    <meta name="theme-color" content="#0B0E13" />
     <link rel="canonical" href="https://axis.romezvz.com/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="AXIS" />
@@ -47,23 +47,20 @@
       });
     </script>
     <script>
-      // Saved theme (`axis-theme`: light, dark or system) and language (`axis-lang`), applied before
-      // first paint. Mirrors ThemeService and LanguageService.
+      // Dark by default. Saved theme (`axis-theme`: light or dark) and language (`axis-lang`), applied
+      // before first paint. Mirrors ThemeService and LanguageService.
       (function () {
-        var theme = 'system';
+        var theme = null;
         var lang = 'en';
         try {
-          theme = localStorage.getItem('axis-theme') || 'system';
+          theme = localStorage.getItem('axis-theme');
           lang = localStorage.getItem('axis-lang') || 'en';
         } catch (e) {
-          // Storage unavailable: follow the system, in English.
+          // Storage unavailable: dark, in English.
         }
-        var dark =
-          theme === 'dark' ||
-          (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
-        if (dark) {
-          document.documentElement.classList.add('dark');
-          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0B0E13');
+        if (theme === 'light') {
+          document.documentElement.classList.remove('dark');
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#F5F7FA');
         }
         if (lang === 'es' || lang === 'ca') document.documentElement.lang = lang;
       })();

@@ -176,3 +176,20 @@
     @apply focus-ring inline-flex size-11 items-center justify-center rounded-sm border border-border bg-surface text-secondary transition-colors duration-state-change ease-state-change hover:border-border-strong hover:text-on-surface mouse:size-10;
   }
 }
+
+/* Opening of the installed app (ui/opening.ts): the logo and the clock stay above the cover,
+   already in their place. */
+body:has(app-opening) app-site-header app-brand,
+body:has(app-opening) [data-opening-clock] {
+  position: relative;
+  z-index: 70;
+  pointer-events: none;
+}
+body:has(app-opening) [data-opening-clock] {
+  animation: opening-clock 600ms 300ms ease-out both;
+}
+@keyframes opening-clock {
+  from {
+    opacity: 0;
+  }
+}

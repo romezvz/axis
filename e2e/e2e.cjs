@@ -403,6 +403,44 @@ function defaultChrome() {
   const added = await phone(() => Object.defineProperty(navigator, 'standalone', { value: true }), IPHONE);
   check('installed: no install action', (await added.$('[data-install]')) === null && (await added.$('app-site-footer a')) !== null);
   await added.close();
+  // Opening of the installed app
+  const opened = await phone(() => {
+    Object.defineProperty(navigator, 'standalone', { value: true });
+    const log = (window.__opening = {});
+    const watch = () => {
+      const cover = document.querySelector('app-opening');
+      if (cover?.classList.contains('run')) log.from ??= performance.now();
+      if (!cover && log.from) log.to ??= performance.now();
+      requestAnimationFrame(watch);
+    };
+    requestAnimationFrame(watch);
+  });
+  await opened.waitForFunction(() => window.__opening.to, { timeout: 8000 }).catch(() => {});
+  const lasted = await opened.evaluate(() => Math.round(window.__opening.to - window.__opening.from));
+  check('installed: the opening plays for two seconds', lasted > 1900 && lasted < 2400, `${lasted} ms`);
+  await opened.goto(opened.url(), { waitUntil: 'domcontentloaded' });
+  await opened.waitForSelector('app-opening.run');
+  await opened.touchscreen.tap(195, 400);
+  await sleep(150);
+  const skipped = (await opened.$('app-opening')) === null && (await opened.evaluate(() => performance.now() - window.__opening.from < 1500));
+  await opened.reload({ waitUntil: 'networkidle0' });
+  check('a tap skips the opening, and a reload does not play it', skipped && (await opened.evaluate(() => !window.__opening.from)));
+  await opened.evaluate(() => document.querySelector('app-focus-page .btn-primary').click());
+  await sleep(300);
+  await opened.goto(opened.url(), { waitUntil: 'networkidle0' });
+  check('with a session running there is no opening', await opened.evaluate(() => !!document.querySelector('[role=timer]') && !window.__opening.from));
+  await opened.close();
+  await page.bringToFront();
+
+  const fresh = await (await browser.createBrowserContext()).newPage();
+  await fresh.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }]);
+  const themes = [];
+  for (const u of ['/', '/focus']) {
+    await fresh.goto(BASE + u, { waitUntil: 'networkidle0' });
+    themes.push(await fresh.$eval('html', (h) => h.classList.contains('dark')));
+  }
+  check('dark by default, whatever the system uses', themes.every((dark) => dark === true), themes.join(' '));
+  await fresh.close();
   await page.bringToFront();
 
   // 13. Service worker, console and network

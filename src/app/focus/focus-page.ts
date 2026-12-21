@@ -136,7 +136,9 @@ type View = 'setup' | 'running' | 'focusDone' | 'breakDone';
                 class="field text-center"
               />
             </label>
-            <p [class]="timerClass()" class="mt-8 select-none tabular-nums">{{ focus.clock() }}</p>
+            <p [class]="timerClass()" class="mt-8 select-none tabular-nums" data-opening-clock>
+              {{ focus.clock() }}
+            </p>
             @if (focus.mode() === 'timer') {
               @if (!immersive) {
                 <div class="mt-6 w-full md:w-auto">
