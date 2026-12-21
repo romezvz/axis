@@ -38,6 +38,7 @@ const en = {
   landing: {
     description: 'A minimal space for deep focus.',
     free: 'Free. No account needed.',
+    newTab: '(opens in a new tab)',
     signature: 'Made by ROMEZVZ',
     timer: 'A 25-minute AXIS timer counting down',
     pause: 'Pause the animation',
@@ -235,6 +236,7 @@ const es: Dictionary = {
   landing: {
     description: 'Un espacio para concentrarte sin distracciones.',
     free: 'Gratis. Sin cuenta.',
+    newTab: '(se abre en una pestaña nueva)',
     signature: 'Creado por ROMEZVZ',
     timer: 'Un temporizador de AXIS de 25 minutos en cuenta atrás',
     pause: 'Pausar la animación',
@@ -434,6 +436,7 @@ const ca: Dictionary = {
     // \u2060 (word joiner): no line break after the hyphen.
     description: 'Un espai per concentrar-\u2060te sense distraccions.',
     free: 'Gratis. Sense compte.',
+    newTab: '(s’obre en una pestanya nova)',
     signature: 'Creat per ROMEZVZ',
     timer: 'Un temporitzador d’AXIS de 25 minuts en compte enrere',
     pause: "Posa en pausa l'animació",

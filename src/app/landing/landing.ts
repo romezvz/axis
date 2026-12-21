@@ -21,18 +21,15 @@ import { LivingTimer } from './living-timer';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class:
-      'flex min-h-svh flex-col pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)] [--size:clamp(176px,min(78vw,100svh-392px),480px)] lg:[--size:clamp(176px,100svh-402px,480px)]',
+      'flex min-h-svh flex-col pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)] [--size:clamp(176px,min(78vw,100svh-400px),480px)] lg:[--size:clamp(176px,100svh-440px,480px)]',
   },
   template: `
     @let t = i18n.t();
     @let l = t.landing;
-    <header class="px-5 py-4 md:px-6 lg:px-8">
-      <div class="mx-auto flex max-w-5xl items-center justify-between gap-4">
+    <header class="px-[clamp(16px,20vw-48px,24px)] py-4 md:px-8">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-4">
         <app-brand role="img" aria-label="AXIS" />
         <div class="-mr-3 flex shrink-0 items-center">
-          <a href="https://romezvz.com" class="btn-quiet mr-2 hidden lg:inline-flex">{{
-            l.signature
-          }}</a>
           <app-language-menu />
           <app-theme-toggle />
         </div>
@@ -40,7 +37,7 @@ import { LivingTimer } from './living-timer';
     </header>
 
     <main
-      class="flex flex-1 flex-col items-center justify-center px-5 py-4 text-center lg:pb-[clamp(24px,6svh,64px)]"
+      class="flex flex-1 flex-col items-center justify-center px-[clamp(16px,20vw-48px,24px)] py-4 text-center"
     >
       <app-living-timer />
       <h1
@@ -58,8 +55,10 @@ import { LivingTimer } from './living-timer';
       <p class="mt-3 text-body-sm text-secondary">{{ l.free }}</p>
     </main>
 
-    <footer class="flex justify-center pb-2 lg:hidden">
-      <a href="https://romezvz.com" class="btn-quiet text-body-sm">{{ l.signature }}</a>
+    <footer class="flex justify-center pb-4">
+      <a href="https://romezvz.com" target="_blank" rel="noopener" class="btn-quiet text-body-sm"
+        >{{ l.signature }}<span class="sr-only"> {{ l.newTab }}</span></a
+      >
     </footer>
   `,
 })
