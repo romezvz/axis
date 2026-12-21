@@ -21,7 +21,7 @@ import { LivingTimer } from './living-timer';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class:
-      'flex min-h-svh flex-col pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)] [--size:clamp(176px,min(78vw,100svh-392px),480px)]',
+      'flex min-h-svh flex-col pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)] [--size:clamp(176px,min(78vw,100svh-392px),480px)] lg:[--size:clamp(176px,100svh-402px,480px)]',
   },
   template: `
     @let t = i18n.t();
@@ -29,8 +29,8 @@ import { LivingTimer } from './living-timer';
     <header class="px-5 py-4 md:px-6 lg:px-8">
       <div class="mx-auto flex max-w-5xl items-center justify-between gap-4">
         <app-brand role="img" aria-label="AXIS" />
-        <div class="flex shrink-0 items-center gap-2">
-          <a href="https://romezvz.com" class="btn-quiet mr-2 hidden min-h-10 lg:inline-flex">{{
+        <div class="-mr-3 flex shrink-0 items-center">
+          <a href="https://romezvz.com" class="btn-quiet mr-2 hidden lg:inline-flex">{{
             l.signature
           }}</a>
           <app-language-menu />
@@ -44,7 +44,7 @@ import { LivingTimer } from './living-timer';
     >
       <app-living-timer />
       <h1
-        class="mt-[clamp(24px,4.5svh,40px)] text-balance text-[clamp(25px,8vw,28px)] font-medium leading-tight tracking-tight md:text-[32px]"
+        class="mt-[clamp(24px,4.5svh,40px)] text-balance text-[clamp(25px,8vw,28px)] font-medium leading-tight tracking-tight md:text-[32px] lg:text-[40px]"
       >
         {{ t.tagline }}
       </h1>

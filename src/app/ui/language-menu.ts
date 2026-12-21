@@ -36,8 +36,8 @@ import { LanguageService } from '../core/language.service';
       aria-controls="lang-menu"
       (click)="toggle()"
       (keydown.arrowDown)="show($event)"
-      class="focus-ring inline-flex min-h-11 items-center gap-1 rounded-sm border bg-surface px-3 text-label-md font-semibold text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-elevated md:min-h-10"
-      [class]="open() ? 'border-on-surface' : 'border-border'"
+      class="focus-ring inline-flex min-h-11 items-center gap-1 rounded-sm px-3 text-label-md font-semibold text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface"
+      [class.bg-surface]="open()"
     >
       <span>{{ i18n.lang().toUpperCase() }}</span>
       <svg

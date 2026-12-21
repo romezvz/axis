@@ -136,6 +136,11 @@
     box-shadow: none;
   }
 
+  /* Header controls: no box until hovered, as in PROOF, LORE and ROMEZVZ. */
+  .header-button {
+    @apply focus-ring inline-flex size-11 shrink-0 items-center justify-center rounded-sm text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface;
+  }
+
   .icon-button {
     @apply focus-ring inline-flex size-11 items-center justify-center rounded-sm border border-border bg-surface text-secondary transition-colors duration-state-change ease-state-change hover:border-border-strong hover:text-on-surface md:size-10;
   }

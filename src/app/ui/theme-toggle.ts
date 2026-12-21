@@ -16,9 +16,9 @@ import { ThemeService } from '../core/theme.service';
       (click)="theme.toggle()"
       [attr.aria-label]="label"
       [title]="label"
-      class="icon-button"
+      class="header-button"
     >
-      <svg [appIcon]="theme.dark() ? 'sun' : 'moon'" class="size-4"></svg>
+      <svg [appIcon]="theme.dark() ? 'sun' : 'moon'" class="size-5"></svg>
     </button>
   `,
 })

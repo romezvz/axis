@@ -20,7 +20,7 @@ import { ThemeToggle } from './theme-toggle';
         <a
           [routerLink]="focusPath"
           [attr.aria-label]="t.header.home"
-          class="focus-ring flex min-h-11 shrink-0 items-center rounded-sm md:min-h-10"
+          class="focus-ring flex min-h-11 shrink-0 items-center rounded-sm"
         >
           <app-brand />
         </a>
@@ -43,7 +43,7 @@ import { ThemeToggle } from './theme-toggle';
           </ul>
         </nav>
 
-        <div class="flex shrink-0 items-center gap-2">
+        <div class="-mr-3 flex shrink-0 items-center">
           <app-language-menu />
           <app-theme-toggle />
           <button
@@ -51,9 +51,9 @@ import { ThemeToggle } from './theme-toggle';
             (click)="enterImmersive()"
             [attr.aria-label]="t.header.immersive"
             [title]="t.header.immersive"
-            class="icon-button"
+            class="header-button"
           >
-            <svg appIcon="maximize-2" class="size-4"></svg>
+            <svg appIcon="maximize-2" class="size-5"></svg>
           </button>
         </div>
       </div>
