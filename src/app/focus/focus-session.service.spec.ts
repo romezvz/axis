@@ -32,6 +32,26 @@ describe('FocusSessionService', () => {
     vi.restoreAllMocks();
   });
 
+  it('moves a retired duration (60, 90) to 25 without touching a running session', () => {
+    focus.setMode('timer');
+    focus.start();
+    TestBed.tick();
+    TestBed.inject(PreferencesService).set('defaultMinutes', 45);
+    TestBed.tick();
+    for (const key of Object.keys(localStorage)) {
+      const old = localStorage
+        .getItem(key)!
+        .replace(/"(minutes|defaultMinutes)":\d+/g, '"$1":90')
+        .replace(/"targetMs":\d+/, `"targetMs":${90 * MIN}`);
+      localStorage.setItem(key, old);
+    }
+    expect(JSON.stringify(localStorage)).toContain('90');
+    reload();
+    expect(TestBed.inject(PreferencesService).value().defaultMinutes).toBe(25);
+    expect(focus.minutes()).toBe(25);
+    expect(focus.session()?.targetMs).toBe(90 * MIN);
+  });
+
   it('flags a live completion for the popup, but not one found after a reload', () => {
     focus.setMode('timer');
     focus.setMinutes(15);

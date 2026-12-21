@@ -79,7 +79,7 @@ export class Segmented<T> {
   protected readonly selectedClass = computed(() =>
     this.variant() === 'tabs'
       ? `${this.base} bg-primary text-on-primary`
-      : `${this.base} border border-on-surface bg-surface-elevated text-on-surface`,
+      : `${this.base} border border-primary bg-primary text-on-primary`,
   );
 
   protected readonly idleClass = computed(() =>

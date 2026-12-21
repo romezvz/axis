@@ -10,9 +10,9 @@ import { HistoryService } from '../history/history.service';
   template: `
     @let t = i18n.t();
     @let today = history.today();
-    <footer class="border-t border-border px-6 py-4 lg:px-8">
+    <footer class="border-t border-border px-8 py-4">
       <div
-        class="mx-auto flex max-w-5xl items-center justify-between gap-4 text-body-sm text-secondary"
+        class="mx-auto flex max-w-6xl items-center justify-between gap-4 text-body-sm text-secondary"
       >
         <p class="tabular-nums">
           {{ t.footer.today }} ·

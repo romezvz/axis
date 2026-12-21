@@ -16,7 +16,9 @@ import { LanguageService } from '../core/language.service';
   host: { class: 'flex flex-1 flex-col' },
   template: `
     @let n = i18n.t().notFound;
-    <section class="flex flex-1 flex-col items-center justify-center gap-3 px-5 py-12 text-center">
+    <section
+      class="flex flex-1 flex-col items-center justify-center gap-3 px-gutter py-12 text-center"
+    >
       <span
         class="flex size-12 items-center justify-center rounded border border-border bg-surface text-secondary"
       >

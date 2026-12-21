@@ -101,7 +101,7 @@ type View = 'setup' | 'running' | 'focusDone' | 'breakDone';
     </ng-template>
 
     @if (immersive) {
-      <div class="flex items-center justify-between px-5 pt-5 md:px-16 md:pt-6">
+      <div class="flex items-center justify-between px-gutter pt-5 md:px-16 md:pt-6">
         <app-brand role="img" aria-label="AXIS" />
         <div class="flex items-center gap-2">
           <ng-container [ngTemplateOutlet]="thoughtsButton" />
@@ -117,7 +117,9 @@ type View = 'setup' | 'running' | 'focusDone' | 'breakDone';
       </div>
     }
 
-    <section class="flex flex-1 flex-col items-center justify-center px-5 py-8 md:px-8 md:py-12">
+    <section
+      class="flex flex-1 flex-col items-center justify-center px-gutter py-8 md:px-8 md:py-12"
+    >
       <div class="flex w-full max-w-xl flex-col items-center text-center">
         @switch (view()) {
           @case ('setup') {
@@ -173,7 +175,7 @@ type View = 'setup' | 'running' | 'focusDone' | 'breakDone';
               <svg appIcon="play" class="size-4"></svg>{{ f.start }}
             </button>
             @if (!immersive) {
-              <div class="mt-8 flex flex-wrap justify-center gap-3">
+              <div class="mt-8 flex flex-wrap justify-center gap-x-1 md:gap-x-2">
                 <ng-container [ngTemplateOutlet]="utilities" />
                 <ng-container [ngTemplateOutlet]="thoughtsButton" />
               </div>
@@ -255,7 +257,7 @@ type View = 'setup' | 'running' | 'focusDone' | 'breakDone';
                 <div class="mt-10 flex flex-wrap justify-center gap-3">
                   <ng-container [ngTemplateOutlet]="controls" />
                 </div>
-                <div class="mt-10 flex flex-wrap justify-center gap-3">
+                <div class="mt-10 flex flex-wrap justify-center gap-x-1 md:gap-x-2">
                   <ng-container [ngTemplateOutlet]="utilities" />
                   <ng-container [ngTemplateOutlet]="thoughtsButton" />
                 </div>
@@ -374,7 +376,7 @@ type View = 'setup' | 'running' | 'focusDone' | 'breakDone';
 
     @if (immersive && view() === 'running') {
       <div
-        class="grid grid-cols-2 gap-2 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:flex md:items-center md:justify-center md:gap-3 md:pb-6 [&>*]:min-w-0 max-[359px]:[&_.truncate]:sr-only"
+        class="grid grid-cols-2 gap-2 px-gutter pb-[max(1.25rem,env(safe-area-inset-bottom))] md:flex md:items-center md:justify-center md:gap-3 md:pb-6 [&>*]:min-w-0 max-md:[&_.btn-utility]:px-1 max-md:[&_.btn-secondary]:px-3 max-[359px]:[&_.truncate]:sr-only"
       >
         <ng-container [ngTemplateOutlet]="controls" />
         <span aria-hidden="true" class="hidden h-6 w-px bg-border md:block"></span>
@@ -383,7 +385,7 @@ type View = 'setup' | 'running' | 'focusDone' | 'breakDone';
     }
     @if (immersive && view() === 'setup') {
       <div
-        class="flex flex-wrap justify-center gap-3 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:pb-6"
+        class="flex flex-wrap justify-center gap-3 px-gutter pb-[max(1.25rem,env(safe-area-inset-bottom))] md:pb-6"
       >
         <ng-container [ngTemplateOutlet]="utilities" />
       </div>

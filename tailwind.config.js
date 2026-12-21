@@ -24,6 +24,8 @@ module.exports = {
         border: color('border'),
         'border-strong': color('border-strong'),
       },
+      // Page margin on mobile, the same as the landing: 16 px at 320 to 24 px from 360.
+      spacing: { gutter: 'clamp(16px, calc(20vw - 48px), 24px)' },
       borderRadius: {
         sm: '8px',
         DEFAULT: '10px',

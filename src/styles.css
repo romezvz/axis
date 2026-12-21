@@ -83,9 +83,9 @@
     @apply focus-ring inline-flex min-h-11 items-center justify-center gap-2 rounded-sm px-3 text-label-md text-secondary transition-colors duration-state-change ease-state-change hover:text-on-surface;
   }
 
-  /* Secondary utilities under the timer (Ambient, Quick thought). */
+  /* Secondary utilities under the timer (Ambient, Quick thought): no box, so the timer leads. */
   .btn-utility {
-    @apply focus-ring inline-flex min-h-11 items-center justify-center gap-2 rounded-sm border border-border bg-surface px-4 text-label-md text-secondary transition-colors duration-state-change ease-state-change hover:border-border-strong hover:text-on-surface md:min-h-9;
+    @apply focus-ring inline-flex min-h-11 items-center justify-center gap-2 rounded-sm px-3 text-label-md text-secondary transition-colors duration-state-change ease-state-change hover:bg-surface hover:text-on-surface md:min-h-9;
   }
 
   .card {

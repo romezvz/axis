@@ -33,7 +33,7 @@ import { SegmentOption, Segmented } from '../ui/segmented';
     @let t = i18n.t();
     @let s = t.settings;
     @let prefs = preferences.value();
-    <section class="mx-auto w-full max-w-2xl px-5 py-8 md:px-6 md:py-12">
+    <section class="mx-auto w-full max-w-2xl px-gutter py-8 md:px-6 md:py-12">
       <h1 class="text-headline-lg">{{ s.title }}</h1>
       <p class="mt-1 text-body-md text-secondary">{{ s.subtitle }}</p>
 

@@ -4,7 +4,7 @@ import { createId, isFiniteNumber, isRecord, oneOf } from '../core/storage';
 export const FOCUS_MODES = ['quick', 'timer', 'flow'] as const;
 export type FocusMode = (typeof FOCUS_MODES)[number];
 
-export const TIMER_MINUTES = [15, 25, 45, 60, 90] as const;
+export const TIMER_MINUTES = [15, 25, 45] as const;
 export type TimerMinutes = (typeof TIMER_MINUTES)[number];
 
 export const BREAK_MINUTES = [5, 10, 15] as const;

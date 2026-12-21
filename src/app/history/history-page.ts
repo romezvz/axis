@@ -44,9 +44,11 @@ interface DayBar {
     @let t = i18n.t();
     @let h = t.history;
     @let live = focus.session();
-    @if (live && live.kind === 'focus' && (live.status === 'active' || live.status === 'paused')) {
+    @let running =
+      live?.kind === 'focus' && (live?.status === 'active' || live?.status === 'paused');
+    @if (live && running) {
       <!-- The running session is recorded when it ends; show it meanwhile so History never looks stale. -->
-      <div class="mx-auto w-full max-w-3xl px-5 pt-6 md:px-6 md:pt-10">
+      <div class="mx-auto w-full max-w-3xl px-gutter pt-6 md:px-6 md:pt-10">
         <a
           routerLink="/focus"
           class="card focus-ring flex items-center justify-between gap-4 p-4 transition-colors duration-state-change hover:border-border-strong"
@@ -74,7 +76,7 @@ interface DayBar {
     }
     @if (history.entries().length === 0) {
       <section
-        class="flex flex-1 flex-col items-center justify-center gap-3 px-5 py-12 text-center"
+        class="flex flex-1 flex-col items-center justify-center gap-3 px-gutter py-12 text-center"
       >
         <span
           class="flex size-12 items-center justify-center rounded border border-border bg-surface text-secondary"
@@ -82,13 +84,17 @@ interface DayBar {
           <svg appIcon="history" class="size-5"></svg>
         </span>
         <h1 class="mt-3 text-headline-lg">{{ h.emptyTitle }}</h1>
-        <p class="max-w-sm text-body-md text-secondary">{{ h.emptyBody }}</p>
-        <a routerLink="/focus" class="btn-primary mt-2">
-          <svg appIcon="play" class="size-4"></svg>{{ h.startFocusing }}
-        </a>
+        <p class="max-w-sm text-body-md text-secondary">
+          {{ running ? h.runningBody : h.emptyBody }}
+        </p>
+        @if (!running) {
+          <a routerLink="/focus" class="btn-primary mt-2">
+            <svg appIcon="play" class="size-4"></svg>{{ h.startFocusing }}
+          </a>
+        }
       </section>
     } @else {
-      <section class="mx-auto w-full max-w-3xl px-5 py-8 md:px-6 md:py-12">
+      <section class="mx-auto w-full max-w-3xl px-gutter py-8 md:px-6 md:py-12">
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 class="text-headline-lg">{{ h.title }}</h1>

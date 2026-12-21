@@ -16,7 +16,7 @@ AXIS is a minimal focus timer: start working, stay with one thing and set distra
 
 ## Features
 
-- **Three ways to focus:** Quick Start (5 minutes, then keep going or finish), Timer (15 to 90 minutes) and Flow (counts up). Pause, resume, or end early with confirmation.
+- **Three ways to focus:** Quick Start (5 minutes, then keep going or finish), Timer (15, 25 or 45 minutes) and Flow (counts up). Pause, resume, or end early with confirmation.
 - **Breaks** of 5, 10 or 15 minutes after a session, always skippable.
 - **Immersive mode:** the same session with nothing else on screen, full screen when available.
 - **Quick thoughts:** park a thought without leaving the session and come back to it later.

@@ -15,12 +15,14 @@ import { ThemeToggle } from './theme-toggle';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let t = i18n.t();
-    <header class="border-b border-border px-5 py-4 md:px-6 lg:px-8">
-      <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 md:gap-6">
+    <header class="border-b border-border px-gutter py-4 md:px-8">
+      <div
+        class="mx-auto flex max-w-6xl items-center justify-between gap-4 md:grid md:grid-cols-[1fr_auto_1fr]"
+      >
         <a
           [routerLink]="focusPath"
           [attr.aria-label]="t.header.home"
-          class="focus-ring flex min-h-11 shrink-0 items-center rounded-sm"
+          class="focus-ring flex min-h-11 shrink-0 items-center justify-self-start rounded-sm"
         >
           <app-brand />
         </a>
@@ -43,7 +45,7 @@ import { ThemeToggle } from './theme-toggle';
           </ul>
         </nav>
 
-        <div class="-mr-3 flex shrink-0 items-center">
+        <div class="-mr-3 flex shrink-0 items-center justify-self-end">
           <app-language-menu />
           <app-theme-toggle />
           <button
