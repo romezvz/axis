@@ -9,7 +9,7 @@ export const THEME_STORAGE_KEY = `${STORAGE_PREFIX}theme`;
 const THEME_PREFERENCES: readonly ThemePreference[] = ['light', 'dark', 'system'];
 const DARK_QUERY = '(prefers-color-scheme: dark)';
 /** Browser UI colour per theme (`background` token). */
-const THEME_COLOR = { light: '#FFFFFF', dark: '#0B0B0C' } as const;
+const THEME_COLOR = { light: '#F5F7FA', dark: '#0B0E13' } as const;
 
 /**
  * Light, dark or system theme via the `dark` class on <html> (Tailwind `darkMode: 'class'`).

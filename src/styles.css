@@ -6,36 +6,36 @@
 @layer base {
   :root {
     color-scheme: light;
-    --color-background: 255 255 255;
-    --color-on-background: 11 11 12;
-    --color-surface: 245 245 245;
-    --color-on-surface: 11 11 12;
-    --color-surface-elevated: 235 235 237;
-    --color-on-surface-elevated: 11 11 12;
-    --color-primary: 11 11 12;
+    --color-background: 245 247 250;
+    --color-on-background: 11 14 19;
+    --color-surface: 233 237 242;
+    --color-on-surface: 11 14 19;
+    --color-surface-elevated: 223 228 235;
+    --color-on-surface-elevated: 11 14 19;
+    --color-primary: 11 14 19;
     --color-on-primary: 255 255 255;
-    --color-secondary: 82 82 91;
+    --color-secondary: 78 85 98;
     --color-on-secondary: 255 255 255;
-    --color-muted: 113 113 122;
-    --color-border: 228 228 231;
-    --color-border-strong: 212 212 216;
+    --color-muted: 102 112 128;
+    --color-border: 217 223 231;
+    --color-border-strong: 195 203 214;
   }
 
   .dark {
     color-scheme: dark;
-    --color-background: 11 11 12;
-    --color-on-background: 245 245 247;
-    --color-surface: 20 20 22;
-    --color-on-surface: 245 245 247;
-    --color-surface-elevated: 28 28 31;
-    --color-on-surface-elevated: 245 245 247;
-    --color-primary: 245 245 247;
-    --color-on-primary: 11 11 12;
-    --color-secondary: 184 184 194;
-    --color-on-secondary: 11 11 12;
-    --color-muted: 113 113 122;
-    --color-border: 39 39 42;
-    --color-border-strong: 63 63 70;
+    --color-background: 11 14 19;
+    --color-on-background: 243 245 248;
+    --color-surface: 20 25 32;
+    --color-on-surface: 243 245 248;
+    --color-surface-elevated: 28 34 43;
+    --color-on-surface-elevated: 243 245 248;
+    --color-primary: 243 245 248;
+    --color-on-primary: 11 14 19;
+    --color-secondary: 180 188 200;
+    --color-on-secondary: 11 14 19;
+    --color-muted: 124 132 148;
+    --color-border: 38 45 56;
+    --color-border-strong: 58 67 82;
   }
 
   body {

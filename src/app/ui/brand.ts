@@ -1,39 +1,33 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-/** Symbol and wordmark for the current theme. Decorative: the parent gives the accessible name. */
+/**
+ * The `axis.` wordmark, drawn in currentColor so one element serves both themes.
+ * Decorative: the parent gives the accessible name.
+ */
 @Component({
   selector: 'app-brand',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'flex shrink-0 items-center gap-2 md:gap-3' },
+  host: { class: 'block h-[19px] shrink-0 text-on-background md:h-[22px]' },
   template: `
-    <img
-      src="/assets/axis-symbol-light.svg"
-      alt=""
-      width="24"
-      height="24"
-      class="size-6 rounded-sm dark:hidden"
-    />
-    <img
-      src="/assets/axis-symbol-dark.svg"
-      alt=""
-      width="24"
-      height="24"
-      class="hidden size-6 rounded-sm dark:block"
-    />
-    <img
-      src="/assets/axis-wordmark.svg"
-      alt=""
-      width="44"
-      height="16"
-      class="h-4 w-auto dark:hidden"
-    />
-    <img
-      src="/assets/axis-wordmark-inverted.svg"
-      alt=""
-      width="44"
-      height="16"
-      class="hidden h-4 w-auto dark:block"
-    />
+    <svg viewBox="0 -1490 4193 1510" class="block h-full w-auto" aria-hidden="true">
+      <g fill="currentColor" transform="scale(1 -1)">
+        <path
+          transform="translate(-50 0)"
+          d="M414 -18Q307 -18 224.5 17.5Q142 53 96 125Q50 197 50 308Q50 400 81 465Q112 530 168 571.5Q224 613 298.5 635.5Q373 658 460 664Q554 671 610.5 681Q667 691 692.5 710.5Q718 730 718 762L718 766Q718 795 702.5 815Q687 835 659 845.5Q631 856 592 856Q554 856 523 845Q492 834 471.5 812Q451 790 444 756L82 792Q98 886 160 963Q222 1040 331.5 1086Q441 1132 598 1132Q717 1132 813.5 1104Q910 1076 978.5 1026Q1047 976 1083.5 909.5Q1120 843 1120 766L1120 0L744 0L744 158L736 158Q702 95 654.5 56.5Q607 18 547 0Q487 -18 414 -18ZM544 236Q590 236 630.5 255Q671 274 696.5 309.5Q722 345 722 396L722 488Q706 482 688 476Q670 470 649.5 465Q629 460 607.5 456Q586 452 562 448Q515 441 485.5 424.5Q456 408 442 384.5Q428 361 428 332Q428 301 443 279.5Q458 258 484 247Q510 236 544 236Z"
+        />
+        <path
+          transform="translate(1077 0)"
+          d="M23 0L448 731L448 417L43 1118L464 1118L533 976Q576 888 614 793Q652 698 689 609L558 609Q598 697 638 792.5Q678 888 724 976L798 1118L1211 1118L794 418L794 731L1225 0L807 0L717 176Q671 265 630.5 362Q590 459 550 548L681 548Q644 459 605 362Q566 265 522 176L435 0Z"
+        />
+        <path transform="translate(2230 0)" d="M102 0L102 1118L504 1118L504 0Z" />
+        <path
+          transform="translate(2741 0)"
+          d="M601 -20Q449 -20 332.5 23Q216 66 143.5 145.5Q71 225 52 335L424 389Q444 323 489 287.5Q534 252 619 252Q678 252 711 270Q744 288 744 322Q744 354 713 373Q682 392 616 404L418 440Q248 471 163 553.5Q78 636 78 768Q78 885 140.5 966Q203 1047 318.5 1089.5Q434 1132 594 1132Q742 1132 853 1093.5Q964 1055 1031.5 983Q1099 911 1116 809L762 758Q749 813 705 838.5Q661 864 602 864Q550 864 514 845.5Q478 827 478 792Q478 767 499.5 745Q521 723 584 712L812 672Q983 642 1067.5 568Q1152 494 1152 370Q1152 250 1080.5 162.5Q1009 75 885 27.5Q761 -20 601 -20Z"
+        />
+        <rect x="2332" y="1255" width="402" height="235" />
+        <rect x="3938" y="0" width="255" height="255" />
+      </g>
+    </svg>
   `,
 })
 export class Brand {}

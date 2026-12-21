@@ -15,6 +15,7 @@ import { LanguageService } from '../core/language.service';
 import { PreferencesService } from '../core/preferences.service';
 import { ThoughtDialogs } from '../thoughts/thought-dialogs';
 import { ThoughtsService } from '../thoughts/thoughts.service';
+import { Brand } from '../ui/brand';
 import { Dialog } from '../ui/dialog';
 import { SegmentOption, Segmented } from '../ui/segmented';
 import { FocusSessionService, MAX_INTENTION_LENGTH } from './focus-session.service';
@@ -36,7 +37,7 @@ type View = 'setup' | 'running' | 'focusDone' | 'breakDone';
  */
 @Component({
   selector: 'app-focus-page',
-  imports: [NgTemplateOutlet, Segmented, Icon, Dialog, AmbientButton, ThoughtDialogs],
+  imports: [NgTemplateOutlet, Segmented, Icon, Brand, Dialog, AmbientButton, ThoughtDialogs],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex flex-1 flex-col', '(document:keydown.escape)': 'onEscape()' },
   template: `
@@ -101,20 +102,7 @@ type View = 'setup' | 'running' | 'focusDone' | 'breakDone';
 
     @if (immersive) {
       <div class="flex items-center justify-between px-5 pt-5 md:px-16 md:pt-6">
-        <img
-          src="/assets/axis-symbol-light.svg"
-          alt="AXIS"
-          width="24"
-          height="24"
-          class="size-6 rounded-sm dark:hidden"
-        />
-        <img
-          src="/assets/axis-symbol-dark.svg"
-          alt="AXIS"
-          width="24"
-          height="24"
-          class="hidden size-6 rounded-sm dark:block"
-        />
+        <app-brand role="img" aria-label="AXIS" />
         <div class="flex items-center gap-2">
           <ng-container [ngTemplateOutlet]="thoughtsButton" />
           <button
