@@ -14,6 +14,12 @@ AXIS is a minimal focus timer: start working, stay with one thing and set distra
   <img src="docs/screenshots/mobile.png" alt="AXIS focus screen on a phone" width="173">
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/mobile-session.png" alt="A session in progress, with 15:31 left" width="200">
+  <img src="docs/screenshots/mobile-ambient.png" alt="Ambient sounds: music, nature and noise" width="200">
+  <img src="docs/screenshots/mobile-light.png" alt="AXIS focus screen in the light theme" width="200">
+</p>
+
 ## Features
 
 - **Three ways to focus:** Quick Start (5 minutes, then keep going or finish), Timer (15, 25 or 45 minutes) and Flow (counts up). Pause, resume, or end early with confirmation.
@@ -84,12 +90,12 @@ npm run preview    # production build served by Wrangler at http://localhost:878
 src/
 ├── styles.css            # design tokens (light and dark) and shared component classes
 └── app/
-    ├── core/             # storage-backed signals, i18n, theme, audio, notifications, formatting
+    ├── core/             # storage-backed signals, i18n, theme, audio, notifications, install, formatting
     ├── focus/            # session model, session service, focus page, completion popup
     ├── ambient/synth/    # Web Audio sound engine (music, nature, noise)
     ├── landing/          # home page at /, with its demonstration timer
     ├── thoughts/
-    └── ui/               # header, language and theme, dialog, segmented control
+    └── ui/               # header, footer, language and theme, dialog, segmented control
 public/_headers           # security and caching headers for Cloudflare
 e2e/                      # end-to-end suite (Puppeteer + installed Chrome)
 ```
@@ -97,7 +103,7 @@ e2e/                      # end-to-end suite (Puppeteer + installed Chrome)
 ## Quality
 
 - **CI:** every push and pull request runs the Prettier check, the strict type check, the unit tests and a production build ([workflow](.github/workflows/ci.yml)).
-- **End-to-end:** 55 checks in a real Chrome, including the landing, complete timer sessions with a shifted clock, reloads mid-session, breaks, thoughts, ambient sound, immersive mode, privacy, layouts from 320 to 1920 px, accessible names and focus. See [`e2e/`](e2e/).
+- **End-to-end:** 61 checks in a real Chrome, including the landing, complete timer sessions with a shifted clock, reloads mid-session, breaks, thoughts, ambient sound, immersive mode, the install action, privacy, layouts from 320 to 1920 px, accessible names and focus. See [`e2e/`](e2e/).
 - **Accessibility:** one `h1` per view, skip link, 44 px touch targets, `role="timer"` with a polite live region, keyboard-operable radio groups, and `prefers-reduced-motion` respected.
 - **Security:** a strict Content Security Policy limited to the app's own origin, HSTS, COOP and the usual hardening headers in [`public/_headers`](public/_headers). No runtime dependencies beyond Angular.
 - **Dependencies:** Dependabot opens grouped monthly updates.
