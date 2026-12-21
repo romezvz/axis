@@ -56,7 +56,7 @@ import { MAX_THOUGHT_LENGTH, ThoughtsService } from './thoughts.service';
             <svg appIcon="inbox" class="size-4"></svg>
             {{ t.captured(thoughts.openCount()) }}
           </button>
-          <span class="hidden md:inline" aria-hidden="true">{{ t.shortcut(shortcutKeys) }}</span>
+          <span class="hidden mouse:inline" aria-hidden="true">{{ t.shortcut(shortcutKeys) }}</span>
         </div>
         <div class="flex justify-end gap-2 border-t border-border pt-4">
           <button type="button" (click)="quick.close()" class="btn-secondary">

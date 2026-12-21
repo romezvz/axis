@@ -4,10 +4,9 @@ import { AudioService } from '../core/audio.service';
 import { formatClock, minutesToMs } from '../core/format';
 import { LanguageService } from '../core/language.service';
 import { NotificationService } from '../core/notification.service';
-import { PreferencesService } from '../core/preferences.service';
 import { isFiniteNumber, isRecord, oneOf, storedSignal } from '../core/storage';
-import { HistoryService } from '../history/history.service';
 import {
+  BREAK_MINUTES,
   BreakMinutes,
   FOCUS_MODES,
   FocusMode,
@@ -21,7 +20,6 @@ import {
   elapsedMs,
   end,
   focusTarget,
-  isRecordable,
   keepAwayTime,
   markAway,
   parseSession,
@@ -31,14 +29,27 @@ import {
   settle,
 } from './session';
 
-/** What is saved: the session (null when idle), the idle form, and when AXIS was last hidden. */
+/**
+ * What is saved: the session (null when idle), the idle form and break length as last used, and
+ * when AXIS was last hidden.
+ */
 interface FocusState {
   readonly session: Session | null;
   readonly mode: FocusMode;
   readonly minutes: TimerMinutes;
+  readonly breakMinutes: BreakMinutes;
   readonly intention: string;
   readonly hiddenAt: number | null;
 }
+
+const INITIAL: FocusState = {
+  session: null,
+  mode: 'timer',
+  minutes: 25,
+  breakMinutes: 5,
+  intention: '',
+  hiddenAt: null,
+};
 
 const TICK_MS = 250;
 /** A completion this recent still plays the tone (not one found days later on reopening). */
@@ -49,21 +60,15 @@ export const MAX_INTENTION_LENGTH = 120;
  * The single focus session shared by every page and tab. Timestamps are the source of truth
  * (see `session.ts`); the interval only refreshes the readout and checks for completion, so a
  * throttled background tab or a reload never loses or adds time. Every change is saved at once and
- * reaches other tabs through the storage event, so two tabs show one session and record it once.
+ * reaches other tabs through the storage event, so two tabs show one session.
  */
 @Injectable({ providedIn: 'root' })
 export class FocusSessionService {
   private readonly document = inject(DOCUMENT);
-  private readonly history = inject(HistoryService);
-  private readonly preferences = inject(PreferencesService);
   private readonly audio = inject(AudioService);
   private readonly notifications = inject(NotificationService);
   private readonly i18n = inject(LanguageService);
-  private readonly store = storedSignal<FocusState>(
-    'focus',
-    () => this.initialState(),
-    (raw) => parseState(raw, this.initialState()),
-  );
+  private readonly store = storedSignal<FocusState>('focus', () => INITIAL, parseState);
 
   readonly now = signal(Date.now());
   /**
@@ -74,6 +79,7 @@ export class FocusSessionService {
   readonly session = computed(() => this.store.value().session);
   readonly mode = computed(() => this.store.value().mode);
   readonly minutes = computed(() => this.store.value().minutes);
+  readonly breakMinutes = computed(() => this.store.value().breakMinutes);
   readonly intention = computed(() => this.store.value().intention);
 
   readonly elapsedMs = computed(() => {
@@ -113,18 +119,6 @@ export class FocusSessionService {
   constructor() {
     const settled = this.reconcile(this.store.value(), Date.now(), false);
     if (settled !== this.store.value()) this.store.set(settled);
-
-    // Defaults changed in Settings apply to the idle form.
-    effect(() => {
-      const { defaultMode, defaultMinutes } = this.preferences.value();
-      untracked(() => {
-        const state = this.store.value();
-        // Skip no-op writes, so "Clear all data" leaves storage empty.
-        if (!state.session && (state.mode !== defaultMode || state.minutes !== defaultMinutes)) {
-          this.store.update((state) => ({ ...state, mode: defaultMode, minutes: defaultMinutes }));
-        }
-      });
-    });
 
     // Tick only while the clock runs.
     let interval: ReturnType<typeof setInterval> | undefined;
@@ -170,6 +164,10 @@ export class FocusSessionService {
     this.store.update((state) => ({ ...state, minutes }));
   }
 
+  setBreakMinutes(breakMinutes: BreakMinutes): void {
+    this.store.update((state) => ({ ...state, breakMinutes }));
+  }
+
   setIntention(intention: string): void {
     this.store.update((state) => ({
       ...state,
@@ -177,15 +175,17 @@ export class FocusSessionService {
     }));
   }
 
+  /** Called from a click or key, as browsers require to unlock sound and to ask about notifications. */
   start(): void {
     this.audio.unlock();
+    void this.notifications.request();
     const { mode, minutes, intention } = this.store.value();
     this.setSession(
       createSession('focus', mode, intention, focusTarget(mode, minutes), Date.now()),
     );
   }
 
-  startBreak(minutes: BreakMinutes): void {
+  startBreak(): void {
     this.audio.unlock();
     const previous = this.session();
     this.setSession(
@@ -193,7 +193,7 @@ export class FocusSessionService {
         'break',
         previous?.mode ?? this.mode(),
         previous?.intention ?? '',
-        minutesToMs(minutes),
+        minutesToMs(this.breakMinutes()),
         Date.now(),
       ),
     );
@@ -208,17 +208,12 @@ export class FocusSessionService {
     this.transform((session, now) => resume(session, now));
   }
 
-  /** Ends by hand. A focus session is recorded when `save` is true and it lasted 10 seconds. */
-  end(save: boolean): void {
+  /** Ends by hand. */
+  end(): void {
     const session = this.session();
     if (!session) return;
     const ended = end(session, Date.now());
-    if (save) this.record(ended);
     this.setSession(session.kind === 'break' ? null : ended);
-  }
-
-  discard(): void {
-    this.setSession(null);
   }
 
   /** After a completed or ended session: back to the idle form, intention kept. */
@@ -247,10 +242,6 @@ export class FocusSessionService {
     this.transform((session) => dropAwayTime(session));
   }
 
-  reset(): void {
-    this.store.reset();
-  }
-
   private tick(): void {
     const now = Date.now();
     this.now.set(now);
@@ -260,8 +251,8 @@ export class FocusSessionService {
   }
 
   /**
-   * Brings a saved state up to date: completes a countdown that ran out (at its exact end time,
-   * recording it) and flags an open-ended session that ran while AXIS was hidden for long.
+   * Brings a saved state up to date: completes a countdown that ran out (at its exact end
+   * time) and flags an open-ended session that ran while AXIS was hidden for long.
    */
   private reconcile(state: FocusState, now: number, live: boolean): FocusState {
     let session = state.session;
@@ -274,9 +265,8 @@ export class FocusSessionService {
     if (session) {
       const settled = settle(session, now);
       if (settled !== session) {
-        this.record(settled);
         if (live && settled.endedAt !== null && now - settled.endedAt < CHIME_WINDOW_MS) {
-          this.chime();
+          this.audio.chime();
           this.notify(settled);
           this.finished.set(settled.id);
         }
@@ -302,54 +292,29 @@ export class FocusSessionService {
     }));
   }
 
-  private record(session: Session): void {
-    if (!isRecordable(session, session.endedAt ?? Date.now())) return;
-    this.history.record({
-      id: session.id,
-      mode: session.mode,
-      intention: session.intention,
-      focusedMs: elapsedMs(session, session.endedAt ?? Date.now()),
-      startedAt: session.startedAt,
-      endedAt: session.endedAt ?? Date.now(),
-    });
-  }
-
-  private chime(): void {
-    if (this.preferences.value().completionSound) this.audio.chime();
-  }
-
   /** A system notification, only when AXIS is not in front of the user. */
   private notify(session: Session): void {
-    if (!this.preferences.value().notifications) return;
     if (this.document.visibilityState === 'visible' && this.document.hasFocus()) return;
     const n = this.i18n.t().notify;
     if (session.kind === 'break') void this.notifications.show(n.breakTitle, n.breakBody);
     else if (session.mode === 'quick') void this.notifications.show(n.quickTitle, n.quickBody);
     else void this.notifications.show(n.focusTitle, session.intention || n.focusBody);
   }
-
-  private initialState(): FocusState {
-    const { defaultMode, defaultMinutes } = this.preferences.value();
-    return {
-      session: null,
-      mode: defaultMode,
-      minutes: defaultMinutes,
-      intention: '',
-      hiddenAt: null,
-    };
-  }
 }
 
-function parseState(raw: unknown, fallback: FocusState): FocusState | null {
+function parseState(raw: unknown): FocusState | null {
   if (!isRecord(raw)) return null;
   return {
     session: parseSession(raw['session']),
-    mode: oneOf(raw['mode'], FOCUS_MODES) ? raw['mode'] : fallback.mode,
-    minutes: oneOf(raw['minutes'], TIMER_MINUTES) ? raw['minutes'] : fallback.minutes,
+    mode: oneOf(raw['mode'], FOCUS_MODES) ? raw['mode'] : INITIAL.mode,
+    minutes: oneOf(raw['minutes'], TIMER_MINUTES) ? raw['minutes'] : INITIAL.minutes,
+    breakMinutes: oneOf(raw['breakMinutes'], BREAK_MINUTES)
+      ? raw['breakMinutes']
+      : INITIAL.breakMinutes,
     intention:
       typeof raw['intention'] === 'string'
         ? raw['intention'].slice(0, MAX_INTENTION_LENGTH)
-        : fallback.intention,
+        : INITIAL.intention,
     hiddenAt: isFiniteNumber(raw['hiddenAt']) ? raw['hiddenAt'] : null,
   };
 }

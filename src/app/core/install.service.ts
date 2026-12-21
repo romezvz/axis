@@ -1,64 +1,73 @@
 import { DOCUMENT } from '@angular/common';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 
-/** Chromium's install prompt event (not in the DOM typings). */
-interface BeforeInstallPromptEvent extends Event {
+/** Chromium's install event (not in the DOM typings). */
+interface InstallEvent extends Event {
   prompt(): Promise<void>;
   readonly userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
+/** How this device installs the app: the browser's own dialog, the iOS share sheet, or not at all. */
+export type InstallMethod = 'prompt' | 'ios' | null;
+
+/** iPhone and iPad (which presents itself as a Mac), except where the home screen is out of reach. */
+export function isIos(userAgent: string, touchPoints: number): boolean {
+  const ios =
+    /iPhone|iPad|iPod/.test(userAgent) || (userAgent.includes('Macintosh') && touchPoints > 1);
+  return ios && !/Instagram|FBAN|FBAV/.test(userAgent);
+}
+
 /**
- * PWA install action. Browsers that fire `beforeinstallprompt` (Chromium) get a button. Safari on
- * iPhone and iPad never offers one, so there Settings explains "Share → Add to Home Screen".
- * Nothing shows once AXIS runs as an installed app.
- * Created at startup so the early event is not missed.
+ * Installing the app on phones and tablets, only when the person asks for it. The same file in
+ * PROOF, AXIS and LORE. index.html keeps the browser's offer, which may come before the app starts.
  */
 @Injectable({ providedIn: 'root' })
 export class InstallService {
-  private prompt: BeforeInstallPromptEvent | null = null;
+  private readonly view = inject(DOCUMENT).defaultView as
+    (Window & { installEvent?: InstallEvent }) | null;
+  private readonly offer = signal(this.view?.installEvent ?? null);
+  private readonly installed = signal(this.runsInstalled());
+  private readonly touch = this.view?.matchMedia?.('(pointer: coarse)').matches ?? false;
+  private readonly ios = isIos(
+    this.view?.navigator.userAgent ?? '',
+    this.view?.navigator.maxTouchPoints ?? 0,
+  );
 
-  readonly available = signal(false);
-  /** Running as an installed app (home screen or desktop window). */
-  readonly installed = signal(false);
-  /** iPhone or iPad in the browser: installation only through the Share menu. */
-  readonly iosHint = computed(() => this.ios && !this.installed());
-  private readonly ios: boolean;
+  readonly method = computed<InstallMethod>(() => {
+    if (this.installed()) return null;
+    if (this.ios) return 'ios';
+    return this.touch && this.offer() ? 'prompt' : null;
+  });
 
   constructor() {
-    const view = inject(DOCUMENT).defaultView;
-    const agent = view?.navigator.userAgent ?? '';
-    // iPadOS reports itself as a Mac; touch support tells them apart.
-    this.ios =
-      /iPhone|iPad|iPod/.test(agent) ||
-      (agent.includes('Macintosh') && (view?.navigator.maxTouchPoints ?? 0) > 1);
-    const standalone = view?.matchMedia?.('(display-mode: standalone)');
-    const iosStandalone = (view?.navigator as { standalone?: boolean } | undefined)?.standalone;
-    this.installed.set(Boolean(standalone?.matches || iosStandalone));
-    const onPrompt = (event: Event) => {
+    const onOffer = (event: Event) => {
       event.preventDefault();
-      this.prompt = event as BeforeInstallPromptEvent;
-      this.available.set(true);
+      this.offer.set(event as InstallEvent);
     };
-    const onInstalled = () => {
-      this.prompt = null;
-      this.available.set(false);
-      this.installed.set(true);
-    };
-    view?.addEventListener('beforeinstallprompt', onPrompt);
-    view?.addEventListener('appinstalled', onInstalled);
+    const onInstalled = () => this.installed.set(true);
+    this.view?.addEventListener('beforeinstallprompt', onOffer);
+    this.view?.addEventListener('appinstalled', onInstalled);
     inject(DestroyRef).onDestroy(() => {
-      view?.removeEventListener('beforeinstallprompt', onPrompt);
-      view?.removeEventListener('appinstalled', onInstalled);
+      this.view?.removeEventListener('beforeinstallprompt', onOffer);
+      this.view?.removeEventListener('appinstalled', onInstalled);
     });
   }
 
-  async install(): Promise<void> {
-    if (!this.prompt) return;
-    await this.prompt.prompt();
-    const { outcome } = await this.prompt.userChoice;
-    if (outcome === 'accepted') {
-      this.prompt = null;
-      this.available.set(false);
-    }
+  /** Opens the browser's dialog. Each offer works once; the browser sends another if it is declined. */
+  async prompt(): Promise<void> {
+    const event = this.offer();
+    if (!event) return;
+    this.offer.set(null);
+    if (this.view) delete this.view.installEvent;
+    await event.prompt();
+    if ((await event.userChoice).outcome === 'accepted') this.installed.set(true);
+  }
+
+  private runsInstalled(): boolean {
+    const standalone = (this.view?.navigator as { standalone?: boolean } | undefined)?.standalone;
+    return (
+      standalone === true ||
+      (this.view?.matchMedia?.('(display-mode: standalone)').matches ?? false)
+    );
   }
 }

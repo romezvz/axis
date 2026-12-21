@@ -10,16 +10,9 @@ export const routes: Routes = [
     title: 'focus' satisfies TitleKey,
     loadComponent: () => import('./focus/focus-page').then((m) => m.FocusPage),
   },
-  {
-    path: 'history',
-    title: 'history' satisfies TitleKey,
-    loadComponent: () => import('./history/history-page').then((m) => m.HistoryPage),
-  },
-  {
-    path: 'settings',
-    title: 'settings' satisfies TitleKey,
-    loadComponent: () => import('./settings/settings-page').then((m) => m.SettingsPage),
-  },
+  // Screens until 2026-12-21; their addresses keep working.
+  { path: 'history', redirectTo: 'focus' },
+  { path: 'settings', redirectTo: 'focus' },
   {
     path: '**',
     title: 'notFound' satisfies TitleKey,

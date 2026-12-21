@@ -40,6 +40,13 @@
     />
     <meta name="twitter:card" content="summary_large_image" />
     <script>
+      // The browser may offer to install the app before it has started: kept for InstallService.
+      addEventListener('beforeinstallprompt', function (event) {
+        event.preventDefault();
+        window.installEvent = event;
+      });
+    </script>
+    <script>
       // Saved theme (`axis-theme`: light, dark or system) and language (`axis-lang`), applied before
       // first paint. Mirrors ThemeService and LanguageService.
       (function () {

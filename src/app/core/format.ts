@@ -28,24 +28,3 @@ export const minutesToMs = (minutes: number) => minutes * MINUTE;
 function pad(value: number): string {
   return value.toString().padStart(2, '0');
 }
-
-/** Local midnight of the day containing `time`. */
-export function startOfDay(time: number): number {
-  const date = new Date(time);
-  date.setHours(0, 0, 0, 0);
-  return date.getTime();
-}
-
-/** Local midnight of the Monday of the week containing `time` (weeks run Monday to Sunday). */
-export function startOfWeek(time: number): number {
-  const date = new Date(startOfDay(time));
-  date.setDate(date.getDate() - ((date.getDay() + 6) % 7));
-  return date.getTime();
-}
-
-/** Midnight `days` days after `dayStart`, safe across daylight-saving changes. */
-export function addDays(dayStart: number, days: number): number {
-  const date = new Date(dayStart);
-  date.setDate(date.getDate() + days);
-  return date.getTime();
-}

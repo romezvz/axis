@@ -14,7 +14,6 @@ import { formatDuration } from '../core/format';
 import { Icon } from '../core/icon';
 import { LanguageService } from '../core/language.service';
 import { FOCUS_PATH } from '../core/navigation';
-import { PreferencesService } from '../core/preferences.service';
 import { Dialog } from '../ui/dialog';
 import { FocusSessionService } from './focus-session.service';
 
@@ -53,7 +52,7 @@ import { FocusSessionService } from './focus-session.service';
               @if (quick) {
                 {{ f.keepGoing }}
               } @else {
-                {{ s.intention || t.history.noIntention }} · {{ duration(focus.elapsedMs()) }}
+                {{ s.intention ? s.intention + ' · ' : '' }}{{ duration(focus.elapsedMs()) }}
               }
             </p>
           }
@@ -69,7 +68,7 @@ import { FocusSessionService } from './focus-session.service';
               </button>
             } @else {
               <button type="button" autofocus (click)="startBreak()" class="btn-primary">
-                {{ f.startBreak }} · {{ breakMinutes() }}m
+                {{ f.startBreak }} · {{ focus.breakMinutes() }}m
               </button>
               @if (s.mode === 'timer') {
                 <button type="button" (click)="act(focus.again)" class="btn-secondary">
@@ -88,13 +87,11 @@ import { FocusSessionService } from './focus-session.service';
 })
 export class CompletionPopup {
   private readonly router = inject(Router);
-  private readonly preferences = inject(PreferencesService);
   private readonly dialog = viewChild.required<Dialog>('dialog');
   private readonly injector = inject(Injector);
   protected readonly i18n = inject(LanguageService);
   protected readonly focus = inject(FocusSessionService);
   protected readonly duration = formatDuration;
-  protected readonly breakMinutes = computed(() => this.preferences.value().defaultBreakMinutes);
 
   /** The finished session while it is still the current one and not yet acted on. */
   protected readonly session = computed(() => {
@@ -127,7 +124,7 @@ export class CompletionPopup {
   }
 
   protected startBreak(): void {
-    this.act(() => this.focus.startBreak(this.breakMinutes()));
+    this.act(() => this.focus.startBreak());
   }
 
   protected doneForNow(): void {

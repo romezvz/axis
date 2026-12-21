@@ -7,7 +7,7 @@
   <a href="https://axis.romezvz.com">axis.romezvz.com</a>
 </p>
 
-AXIS is a minimal focus timer: start working, stay with one thing and set distractions aside. Generative ambient sound, a place to park stray thoughts and a quiet history of your sessions. It is a free, installable web app and fully local-first: no account, no backend, every piece of data stays in your browser.
+AXIS is a minimal focus timer: start working, stay with one thing and set distractions aside. Generative ambient sound and a place to park stray thoughts, all on one screen. It is a free, installable web app and fully local-first: no account, no backend, every piece of data stays in your browser.
 
 <p align="center">
   <img src="docs/screenshots/desktop.png" alt="AXIS focus screen on desktop with a 25 minute timer" width="600">
@@ -21,20 +21,19 @@ AXIS is a minimal focus timer: start working, stay with one thing and set distra
 - **Immersive mode:** the same session with nothing else on screen, full screen when available.
 - **Quick thoughts:** park a thought without leaving the session and come back to it later.
 - **Ambient sound,** synthesised live with the Web Audio API: generative music (Lofi, Calm), nature (rain, ocean, forest, fireplace) and noise (white, brown). No audio files, no streaming, never the same loop twice.
-- **End of session:** a completion tone, the next step, and an optional system notification when AXIS is in the background.
-- **History:** total focused time, sessions, a weekly chart and sessions by day.
-- **Settings:** theme, language (English, Spanish, Catalan), focus defaults, sound, notifications, install, and clear all data.
-- **PWA:** installable, and works offline after the first visit.
+- **End of session:** a completion tone, the next step, and a system notification when AXIS is in the background (the browser asks for permission the first time you start).
+- **No settings screen:** language (English, Spanish, Catalan) and theme are in the header, and AXIS opens with the mode and length you used last.
+- **PWA:** installable (from the footer on phones and tablets, with the steps on iPhone), and works offline after the first visit.
 
 ## Privacy
 
-AXIS has no server-side code. Sessions, thoughts, history and preferences live in `localStorage` under `axis-*` keys and never leave your device; Settings can clear them all. There are no cookies, no analytics and no third-party requests: the font and icons are self-hosted. The end-to-end suite checks it.
+AXIS has no server-side code. The current session, your thoughts and your choices live in `localStorage` under `axis-*` keys and never leave your device. Past sessions are not logged. There are no cookies, no analytics and no third-party requests: the font and icons are self-hosted. The end-to-end suite checks it.
 
 ## How the timer stays reliable
 
 - **Time comes from timestamps, not ticks.** Elapsed time is `accumulatedMs` plus the time since `resumedAt`. The 250 ms interval only repaints, and only while a session is active.
 - **Sessions survive anything.** The session is saved on every change, so it outlives reloads and closed tabs. A countdown that ran out while the app was closed is completed at its exact due time.
-- **Every tab agrees.** Tabs share the session through the `storage` event, and history entries are written by session id, so a session is never recorded twice.
+- **Every tab agrees.** Tabs share the session through the `storage` event, so two tabs always show the same one.
 - **On time in the background.** Background tabs throttle repeating intervals, so a single timeout is also set for the exact end time; the chime and notification are not late.
 - **Honest time away.** An open-ended session that stayed hidden for 30 minutes or more asks whether to keep or remove the time away.
 - **The session model is pure.** [`session.ts`](src/app/focus/session.ts) has no Angular in it and is fully unit-tested.
@@ -45,7 +44,7 @@ The sound engine ([`src/app/ambient/synth/`](src/app/ambient/synth/)) is also fr
 
 `/` is a quiet home page with a 25-minute timer counting down; the app starts at `/focus`. [`main.ts`](src/main.ts) picks one by path. The landing has its own small chunk and runs without the router or the session service, so it cannot start, finish or record anything. The installed app, and any browser with a session running or paused, goes straight to Focus.
 
-One clock, read from timestamps, drives the digits, the ring and the dot. With `prefers-reduced-motion` it waits at 25:00 until asked.
+One clock, read from timestamps, drives the digits, the ring and the dot. With `prefers-reduced-motion` it rests at 25:00.
 
 ## Stack
 
@@ -89,8 +88,8 @@ src/
     ├── focus/            # session model, session service, focus page, completion popup
     ├── ambient/synth/    # Web Audio sound engine (music, nature, noise)
     ├── landing/          # home page at /, with its demonstration timer
-    ├── thoughts/  history/  settings/
-    └── ui/               # header, bottom navigation, footer, dialog, segmented control
+    ├── thoughts/
+    └── ui/               # header, language and theme, dialog, segmented control
 public/_headers           # security and caching headers for Cloudflare
 e2e/                      # end-to-end suite (Puppeteer + installed Chrome)
 ```
@@ -98,7 +97,7 @@ e2e/                      # end-to-end suite (Puppeteer + installed Chrome)
 ## Quality
 
 - **CI:** every push and pull request runs the Prettier check, the strict type check, the unit tests and a production build ([workflow](.github/workflows/ci.yml)).
-- **End-to-end:** 65 checks in a real Chrome, including the landing, complete timer sessions with a shifted clock, reloads mid-session, breaks, history, thoughts, ambient sound, immersive mode, privacy, layouts from 320 to 1920 px, accessible names and focus. See [`e2e/`](e2e/).
+- **End-to-end:** 55 checks in a real Chrome, including the landing, complete timer sessions with a shifted clock, reloads mid-session, breaks, thoughts, ambient sound, immersive mode, privacy, layouts from 320 to 1920 px, accessible names and focus. See [`e2e/`](e2e/).
 - **Accessibility:** one `h1` per view, skip link, 44 px touch targets, `role="timer"` with a polite live region, keyboard-operable radio groups, and `prefers-reduced-motion` respected.
 - **Security:** a strict Content Security Policy limited to the app's own origin, HSTS, COOP and the usual hardening headers in [`public/_headers`](public/_headers). No runtime dependencies beyond Angular.
 - **Dependencies:** Dependabot opens grouped monthly updates.

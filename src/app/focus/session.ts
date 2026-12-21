@@ -12,9 +12,6 @@ export type BreakMinutes = (typeof BREAK_MINUTES)[number];
 
 export const QUICK_START_MINUTES = 5;
 
-/** Shorter focus sessions are not written to the history. */
-export const MIN_RECORDED_MS = 10_000;
-
 /** An open-ended session left running while AXIS was hidden this long asks whether to keep that time. */
 export const AWAY_THRESHOLD_MS = 30 * 60_000;
 
@@ -144,10 +141,6 @@ export function dropAwayTime(session: Session): Session {
 
 export function keepAwayTime(session: Session): Session {
   return { ...session, awayFrom: null };
-}
-
-export function isRecordable(session: Session, now: number): boolean {
-  return session.kind === 'focus' && elapsedMs(session, now) >= MIN_RECORDED_MS;
 }
 
 export function parseSession(raw: unknown): Session | null {

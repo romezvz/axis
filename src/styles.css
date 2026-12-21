@@ -83,9 +83,9 @@
     @apply focus-ring inline-flex min-h-11 items-center justify-center gap-2 rounded-sm px-3 text-label-md text-secondary transition-colors duration-state-change ease-state-change hover:text-on-surface;
   }
 
-  /* Secondary utilities under the timer (Ambient, Quick thought): no box, so the timer leads. */
+  /* Secondary utilities under the timer (Ambient, Thoughts): no box, so the timer leads. */
   .btn-utility {
-    @apply focus-ring inline-flex min-h-11 items-center justify-center gap-2 rounded-sm px-3 text-label-md text-secondary transition-colors duration-state-change ease-state-change hover:bg-surface hover:text-on-surface md:min-h-9;
+    @apply focus-ring inline-flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-sm px-3 text-label-md text-secondary transition-colors duration-state-change ease-state-change hover:bg-surface hover:text-on-surface mouse:min-h-9;
   }
 
   .card {
@@ -111,6 +111,37 @@
   }
   .app-dialog[open] {
     animation: surface-enter 200ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  /*
+   * Language menu (ui/language-menu.ts), the same in PROOF, AXIS and LORE: a floating sheet at the
+   * bottom on phones; from 768 px, a popover under its button (--top and --left, set on open).
+   */
+  .language-dialog {
+    @apply m-0 max-w-none overflow-visible border-0 bg-transparent p-0;
+    position: fixed;
+    inset: auto 0 0;
+    width: min(calc(100% - 32px), 358px);
+    margin: 0 auto;
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  .language-dialog::backdrop {
+    background: rgb(23 23 23 / 0.25);
+  }
+  .dark .language-dialog::backdrop {
+    background: rgb(0 0 0 / 0.5);
+  }
+  @media (min-width: 768px) {
+    .language-dialog {
+      inset: var(--top) auto auto var(--left);
+      width: 176px;
+      margin: 0;
+      padding: 0;
+    }
+    .language-dialog::backdrop,
+    .dark .language-dialog::backdrop {
+      background: transparent;
+    }
   }
 
   /* On/off switch: <input type="checkbox" role="switch" class="switch">. */
@@ -142,6 +173,6 @@
   }
 
   .icon-button {
-    @apply focus-ring inline-flex size-11 items-center justify-center rounded-sm border border-border bg-surface text-secondary transition-colors duration-state-change ease-state-change hover:border-border-strong hover:text-on-surface md:size-10;
+    @apply focus-ring inline-flex size-11 items-center justify-center rounded-sm border border-border bg-surface text-secondary transition-colors duration-state-change ease-state-change hover:border-border-strong hover:text-on-surface mouse:size-10;
   }
 }

@@ -50,7 +50,7 @@ import { LivingTimer } from './living-timer';
         [href]="focusPath"
         class="btn-primary mt-[clamp(24px,3.6svh,32px)] min-h-[52px] w-full max-w-sm px-10 md:w-auto"
       >
-        {{ t.history.startFocusing }}<svg appIcon="arrow-right" class="size-4"></svg>
+        {{ t.landing.cta }}<svg appIcon="arrow-right" class="size-4"></svg>
       </a>
       <p class="mt-3 text-body-sm text-secondary">{{ l.free }}</p>
     </main>

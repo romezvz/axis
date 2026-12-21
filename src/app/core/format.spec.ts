@@ -1,4 +1,4 @@
-import { addDays, formatClock, formatDuration, startOfWeek } from './format';
+import { formatClock, formatDuration } from './format';
 
 describe('format', () => {
   it('formats the timer readout', () => {
@@ -16,14 +16,5 @@ describe('format', () => {
     expect(formatDuration(100 * 60_000)).toBe('1h 40m');
     expect(formatDuration(125 * 60_000)).toBe('2h 05m');
     expect(formatDuration(120 * 60_000)).toBe('2h');
-  });
-
-  it('starts weeks on Monday', () => {
-    const sunday = new Date(2026, 11, 13, 22, 0).getTime();
-    const monday = startOfWeek(sunday);
-
-    expect(new Date(monday).getDay()).toBe(1);
-    expect(new Date(monday).getDate()).toBe(7);
-    expect(new Date(addDays(monday, 6)).getDate()).toBe(13);
   });
 });

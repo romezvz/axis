@@ -28,14 +28,6 @@ export class AudioService {
     if (context?.state === 'suspended') void context.resume().catch(() => undefined);
   }
 
-  /** Plays the completion tone on demand (Settings), waiting for the audio to unlock first. */
-  async preview(): Promise<void> {
-    await this.get()
-      ?.resume()
-      .catch(() => undefined);
-    this.chime();
-  }
-
   /** Completion tone: two soft sine notes, about 0.8 s. */
   chime(): void {
     const context = this.get();

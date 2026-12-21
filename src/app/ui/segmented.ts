@@ -62,17 +62,15 @@ export class Segmented<T> {
   readonly variant = input<'tabs' | 'chips'>('tabs');
   /** Options share the full width equally. */
   readonly fill = input(false);
-  /** Track colour for use on a `surface` card. */
-  readonly onSurface = input(false);
 
   private readonly base =
-    'focus-ring inline-flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-sm px-1 py-1 text-label-md min-[360px]:px-3 tabular-nums transition-colors duration-state-change ease-state-change md:min-h-9 md:px-4';
+    'focus-ring inline-flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-sm px-1 py-1 text-label-md min-[360px]:px-3 tabular-nums transition-colors duration-state-change ease-state-change mouse:min-h-9 md:px-4';
 
   protected readonly trackClass = computed(() => {
     // Options grow from their content width, so a long label (Catalan "Temporitzador") keeps its word.
     const layout = this.fill() ? 'flex w-full [&>*]:flex-auto' : 'inline-flex';
     return this.variant() === 'tabs'
-      ? `${layout} gap-1 rounded border border-border p-1 ${this.onSurface() ? 'bg-background' : 'bg-surface'}`
+      ? `${layout} gap-1 rounded border border-border p-1 bg-surface`
       : `${layout} gap-2`;
   });
 

@@ -95,7 +95,7 @@ const SOUND_ICONS: Record<AmbientSound, IconName> = {
           step="5"
           [value]="current.volume"
           (input)="setVolume($event)"
-          class="h-1 flex-1 cursor-pointer accent-[rgb(var(--color-primary))]"
+          class="-my-2 h-11 flex-1 cursor-pointer mouse:my-0 mouse:h-1 accent-[rgb(var(--color-primary))]"
         />
         <span class="w-10 text-right text-label-sm text-secondary tabular-nums"
           >{{ current.volume }}%</span
@@ -114,7 +114,7 @@ const SOUND_ICONS: Record<AmbientSound, IconName> = {
         [attr.autofocus]="selected ? '' : null"
         (click)="ambient.select(sound)"
         [class]="
-          'focus-ring flex min-h-11 w-full items-center gap-3 rounded-sm px-3 text-left text-label-md transition-colors duration-state-change md:min-h-10 ' +
+          'focus-ring flex min-h-11 w-full items-center gap-3 rounded-sm px-3 text-left text-label-md transition-colors duration-state-change mouse:min-h-10 ' +
           (selected
             ? 'bg-surface-elevated text-on-surface'
             : 'text-secondary hover:text-on-surface')

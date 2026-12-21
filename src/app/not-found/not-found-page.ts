@@ -5,7 +5,7 @@ import { Icon } from '../core/icon';
 import { LanguageService } from '../core/language.service';
 
 /**
- * Unknown address: AXIS's own 404, with the empty-state layout of History and a way back to Focus
+ * Unknown address: AXIS's own 404, with a way back to Focus
  * (as PROOF's 404 page). Workers answer every path with the app, so this view asks search engines
  * not to index it.
  */

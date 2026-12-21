@@ -1,18 +1,10 @@
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, viewChild } from '@angular/core';
 import { AmbientButton } from '../ambient/ambient-button';
 import { formatClock, formatDuration } from '../core/format';
 import { Icon } from '../core/icon';
 import { ImmersiveService } from '../core/immersive.service';
 import { LanguageService } from '../core/language.service';
-import { PreferencesService } from '../core/preferences.service';
 import { ThoughtDialogs } from '../thoughts/thought-dialogs';
 import { ThoughtsService } from '../thoughts/thoughts.service';
 import { Brand } from '../ui/brand';
@@ -24,7 +16,6 @@ import {
   BreakMinutes,
   FOCUS_MODES,
   FocusMode,
-  MIN_RECORDED_MS,
   TIMER_MINUTES,
   TimerMinutes,
 } from './session';
@@ -47,38 +38,43 @@ type View = 'setup' | 'running' | 'focusDone' | 'breakDone';
     @let immersive = immersiveMode.active();
 
     <ng-template #controls>
-      @if (session) {
-        @if (session.status === 'paused') {
-          <button type="button" (click)="focus.resume()" class="btn-primary min-h-[52px] px-8">
-            <svg appIcon="play" class="size-4"></svg>{{ f.resume }}
-          </button>
-        } @else {
-          <button type="button" (click)="focus.pause()" class="btn-primary min-h-[52px] px-8">
-            <svg appIcon="pause" class="size-4"></svg>{{ f.pause }}
-          </button>
+      <div
+        class="grid w-full grid-cols-2 gap-2 md:flex md:w-auto md:gap-3 max-md:[&>button]:min-w-0 max-md:[&>button]:px-3"
+      >
+        @if (session) {
+          @if (session.status === 'paused') {
+            <button type="button" (click)="focus.resume()" class="btn-primary min-h-[52px] px-8">
+              <svg appIcon="play" class="size-4"></svg>{{ f.resume }}
+            </button>
+          } @else {
+            <button type="button" (click)="focus.pause()" class="btn-primary min-h-[52px] px-8">
+              <svg appIcon="pause" class="size-4"></svg>{{ f.pause }}
+            </button>
+          }
+          @if (session.kind === 'break') {
+            <button type="button" (click)="focus.end()" class="btn-secondary min-h-[52px] px-6">
+              {{ f.skipBreak }}
+            </button>
+          } @else {
+            <button
+              type="button"
+              (click)="requestEnd()"
+              class="btn-secondary min-h-[52px] px-6 text-secondary hover:text-on-surface"
+            >
+              <svg appIcon="square" class="size-4 max-[379px]:hidden"></svg>{{ f.end }}
+            </button>
+          }
         }
-        @if (session.kind === 'break') {
-          <button type="button" (click)="focus.end(false)" class="btn-secondary min-h-[52px] px-6">
-            {{ f.skipBreak }}
-          </button>
-        } @else {
-          <button
-            type="button"
-            (click)="requestEnd()"
-            class="btn-secondary min-h-[52px] px-6 text-secondary hover:text-on-surface"
-          >
-            <svg appIcon="square" class="size-4"></svg>{{ f.end }}
-          </button>
-        }
-      }
+      </div>
     </ng-template>
 
-    <ng-template #thoughtsButton>
+    <ng-template #utilities>
+      <app-ambient-button />
       <button
         type="button"
-        (click)="thoughtDialogs().openList()"
+        (click)="thoughtDialogs().openQuick()"
         [attr.aria-label]="t.thoughts.listLabel(thoughts.openCount())"
-        class="btn-utility"
+        class="btn-utility shrink-0"
       >
         <svg appIcon="inbox" class="size-4 shrink-0"></svg>
         <span>{{ t.thoughts.list }}</span>
@@ -92,24 +88,16 @@ type View = 'setup' | 'running' | 'focusDone' | 'breakDone';
       </button>
     </ng-template>
 
-    <ng-template #utilities>
-      <app-ambient-button />
-      <button type="button" (click)="thoughtDialogs().openQuick()" class="btn-utility">
-        <svg appIcon="plus" class="size-4 shrink-0"></svg>
-        <span class="truncate">{{ t.thoughts.quick }}</span>
-      </button>
-    </ng-template>
-
     @if (immersive) {
-      <div class="flex items-center justify-between px-gutter pt-5 md:px-16 md:pt-6">
-        <app-brand role="img" aria-label="AXIS" />
-        <div class="flex items-center gap-2">
-          <ng-container [ngTemplateOutlet]="thoughtsButton" />
+      <!-- Same margins as the header, so the logo stays still when entering and leaving. -->
+      <div class="px-gutter py-4 md:px-8">
+        <div class="mx-auto flex min-h-11 max-w-6xl items-center justify-between">
+          <app-brand role="img" aria-label="AXIS" />
           <button
             type="button"
             (click)="immersiveMode.exit()"
             [attr.aria-label]="f.exitLabel"
-            class="btn-utility"
+            class="btn-utility -mr-3"
           >
             <svg appIcon="minimize-2" class="size-4"></svg>{{ f.exit }}
           </button>
@@ -118,7 +106,7 @@ type View = 'setup' | 'running' | 'focusDone' | 'breakDone';
     }
 
     <section
-      class="flex flex-1 flex-col items-center justify-center px-gutter py-8 md:px-8 md:py-12"
+      class="flex flex-1 flex-col items-center justify-center px-gutter py-4 md:px-8 md:py-12"
     >
       <div class="flex w-full max-w-xl flex-col items-center text-center">
         @switch (view()) {
@@ -170,14 +158,13 @@ type View = 'setup' | 'running' | 'focusDone' | 'breakDone';
             <button
               type="button"
               (click)="focus.start()"
-              class="btn-primary mt-8 min-h-[52px] px-10"
+              class="btn-primary mt-8 min-h-[52px] w-full px-10 md:w-auto"
             >
               <svg appIcon="play" class="size-4"></svg>{{ f.start }}
             </button>
             @if (!immersive) {
-              <div class="mt-8 flex flex-wrap justify-center gap-x-1 md:gap-x-2">
+              <div class="mt-8 flex max-w-full justify-center gap-x-1 md:gap-x-2">
                 <ng-container [ngTemplateOutlet]="utilities" />
-                <ng-container [ngTemplateOutlet]="thoughtsButton" />
               </div>
             }
           }
@@ -254,12 +241,11 @@ type View = 'setup' | 'running' | 'focusDone' | 'breakDone';
                 </div>
               }
               @if (!immersive) {
-                <div class="mt-10 flex flex-wrap justify-center gap-3">
+                <div class="mt-10 w-full md:w-auto">
                   <ng-container [ngTemplateOutlet]="controls" />
                 </div>
-                <div class="mt-10 flex flex-wrap justify-center gap-x-1 md:gap-x-2">
+                <div class="mt-10 flex max-w-full justify-center gap-x-1 md:gap-x-2">
                   <ng-container [ngTemplateOutlet]="utilities" />
-                  <ng-container [ngTemplateOutlet]="thoughtsButton" />
                 </div>
               }
             }
@@ -311,14 +297,14 @@ type View = 'setup' | 'running' | 'focusDone' | 'breakDone';
                   <app-segmented
                     variant="chips"
                     [options]="breakOptions"
-                    [value]="breakMinutes()"
-                    (valueChange)="breakMinutes.set($event)"
+                    [value]="focus.breakMinutes()"
+                    (valueChange)="focus.setBreakMinutes($event)"
                     [label]="f.breakLength"
                   />
                   <div class="flex flex-wrap justify-center gap-3">
                     <button
                       type="button"
-                      (click)="focus.startBreak(breakMinutes())"
+                      (click)="focus.startBreak()"
                       class="btn-primary min-h-[52px] px-8"
                     >
                       {{ f.startBreak }}
@@ -376,16 +362,18 @@ type View = 'setup' | 'running' | 'focusDone' | 'breakDone';
 
     @if (immersive && view() === 'running') {
       <div
-        class="grid grid-cols-2 gap-2 px-gutter pb-[max(1.25rem,env(safe-area-inset-bottom))] md:flex md:items-center md:justify-center md:gap-3 md:pb-6 [&>*]:min-w-0 max-md:[&_.btn-utility]:px-1 max-md:[&_.btn-secondary]:px-3 max-[359px]:[&_.truncate]:sr-only"
+        class="flex flex-col items-center gap-2 px-gutter pb-[max(1.25rem,env(safe-area-inset-bottom))] md:flex-row md:justify-center md:gap-3 md:pb-6"
       >
         <ng-container [ngTemplateOutlet]="controls" />
         <span aria-hidden="true" class="hidden h-6 w-px bg-border md:block"></span>
-        <ng-container [ngTemplateOutlet]="utilities" />
+        <div class="flex max-w-full justify-center gap-x-1 md:gap-x-3">
+          <ng-container [ngTemplateOutlet]="utilities" />
+        </div>
       </div>
     }
     @if (immersive && view() === 'setup') {
       <div
-        class="flex flex-wrap justify-center gap-3 px-gutter pb-[max(1.25rem,env(safe-area-inset-bottom))] md:pb-6"
+        class="flex justify-center gap-x-1 px-gutter md:gap-x-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:pb-6"
       >
         <ng-container [ngTemplateOutlet]="utilities" />
       </div>
@@ -399,22 +387,14 @@ type View = 'setup' | 'running' | 'focusDone' | 'breakDone';
         {{ f.currentFocused }}
         <span class="text-on-surface tabular-nums">{{ elapsedClock() }}</span>
       </p>
-      @if (tooShort()) {
-        <p class="mt-2 text-body-sm text-secondary">{{ f.tooShort }}</p>
-      }
       <div class="mt-6 flex flex-col gap-2">
-        <button type="button" autofocus (click)="confirmEnd(true)" class="btn-primary w-full">
-          {{ tooShort() ? f.endWithoutSaving : f.endAndSave }}
+        <button type="button" autofocus (click)="confirmEnd()" class="btn-primary w-full">
+          {{ f.end }}
         </button>
         <button type="button" (click)="endDialog.close()" class="btn-secondary w-full">
           {{ f.keepFocusing }}
         </button>
       </div>
-      @if (!tooShort()) {
-        <div class="mt-4 border-t border-border pt-2 text-center">
-          <button type="button" (click)="discard()" class="btn-quiet">{{ f.discard }}</button>
-        </div>
-      }
     </app-dialog>
 
     <app-thought-dialogs />
@@ -428,14 +408,10 @@ export class FocusPage {
   protected readonly focus = inject(FocusSessionService);
   protected readonly thoughts = inject(ThoughtsService);
   protected readonly immersiveMode = inject(ImmersiveService);
-  private readonly preferences = inject(PreferencesService);
 
   protected readonly maxIntention = MAX_INTENTION_LENGTH;
   protected readonly duration = formatDuration;
   protected readonly round = Math.round;
-  protected readonly breakMinutes = signal<BreakMinutes>(
-    this.preferences.value().defaultBreakMinutes,
-  );
 
   protected readonly durationOptions: readonly SegmentOption<TimerMinutes>[] = TIMER_MINUTES.map(
     (minutes) => ({ value: minutes, label: `${minutes}m` }),
@@ -479,7 +455,6 @@ export class FocusPage {
   });
 
   protected readonly elapsedClock = computed(() => formatClock(this.focus.elapsedMs()));
-  protected readonly tooShort = computed(() => this.focus.elapsedMs() < MIN_RECORDED_MS);
 
   /** Spoken by screen readers when the session state changes (not every second). */
   protected readonly announcement = computed(() => {
@@ -499,20 +474,15 @@ export class FocusPage {
   /** Countdowns ask before ending early; an open-ended session simply finishes. */
   protected requestEnd(): void {
     if (this.focus.session()?.targetMs === null) {
-      this.focus.end(true);
+      this.focus.end();
     } else {
       this.endDialog().open();
     }
   }
 
-  protected confirmEnd(save: boolean): void {
+  protected confirmEnd(): void {
     this.endDialog().close();
-    this.focus.end(save);
-  }
-
-  protected discard(): void {
-    this.endDialog().close();
-    this.focus.discard();
+    this.focus.end();
   }
 
   /** Escape leaves immersive mode, unless it is closing a dialog. */

@@ -4,7 +4,7 @@ const puppeteer = require('puppeteer-core');
 
 const BASE = process.argv[2] || 'http://localhost:4330';
 const ORIGIN = new URL(BASE).origin;
-const ROUTES = ['/focus', '/history', '/settings'];
+const ROUTES = ['/focus'];
 const results = [];
 const check = (name, ok, detail = '') => {
   results.push({ name, ok: !!ok });
@@ -84,19 +84,14 @@ function defaultChrome() {
   check('404 leads back to Focus', (await path()) === '/focus' && (await page.$('meta[name="robots"]')) === null);
   check('Focus title', (await page.title()) === 'AXIS — One thing at a time.');
 
-  // 2. Navigation: bottom nav on mobile, header nav on desktop
-  await page.evaluate(() => [...document.querySelectorAll('app-bottom-nav a')].find((a) => a.getAttribute('href') === '/history').click());
-  await sleep(300);
-  check('mobile bottom nav → History', (await path()) === '/history' && (await page.title()) === 'History — AXIS');
-  check('active link marked', await page.$eval('app-bottom-nav a[href="/history"]', (a) => a.getAttribute('aria-current') === 'page' || a.classList.contains('active')));
-  await page.setViewport({ width: 1280, height: 800 });
-  await page.evaluate(() => [...document.querySelectorAll('app-site-header nav a')].find((a) => a.getAttribute('href') === '/settings').click());
-  await sleep(300);
-  check('desktop header nav → Settings', (await path()) === '/settings');
-  await page.setViewport({ width: 390, height: 844 });
-  check('empty history shows its start state', (await go('/history')) && (await text('h1')) === 'Your focus starts here.');
+  // 2. One screen: no navigation, and the old addresses still work
+  check('no navigation, History or Settings', (await page.$('nav, a[href="/history"], a[href="/settings"]')) === null);
+  for (const old of ['/history', '/settings']) {
+    await go(old);
+    check(`${old} opens Focus`, (await path()) === '/focus' && (await page.$('app-focus-page')) !== null);
+  }
 
-  // 3. Timer session: start, pause, resume, complete, break, history
+  // 3. Timer session: start, pause, resume, complete, break
   await go('/focus');
   await clickText('[role="radio"]', /^\s*Timer\s*$/);
   await sleep(200);
@@ -138,44 +133,35 @@ function defaultChrome() {
     await page.keyboard.press('Escape');
     await sleep(300);
   }
-  await go('/history');
-  const hist = await page.evaluate(() => document.body.innerText);
-  check('history records the session', /Write the report/.test(hist) && /15m|15 min/.test(hist), hist.match(/Total focused time\s+\S+/)?.[0]);
-  check('breaks are not recorded', (hist.match(/Write the report/g) || []).length === 1);
-  check('sessions count is 1', /Sessions\s+1\b/.test(hist));
+  check('no log of past sessions is stored', (await page.evaluate(() => Object.keys(localStorage).filter((k) => /history/.test(k)).length)) === 0);
 
-  // 4. Delete from history with confirmation
-  await page.click('button[aria-label^="Delete session"]');
-  await sleep(300);
-  check('delete asks for confirmation', (await openDialog()) === 1);
-  await clickText('dialog[open] button', /^\s*Delete\s*$/);
-  await sleep(400);
-  check('session deleted', (await text('h1')) === 'Your focus starts here.');
-
-  // 5. Quick Start and ending early
+  // 4. Quick Start and ending early
   await go('/focus');
   await clickText('[role="radio"]', /Quick Start/);
   await clickText('button', /Start focus/);
+  check('no footer during a session', (await page.$('app-site-footer')) === null);
   await sleep(500);
   check('Quick Start runs', (await page.$('[role="timer"]')) !== null);
   await clickText('button', /End session/);
   await sleep(300);
-  check('end asks for confirmation', (await openDialog()) === 1 && /under 10 seconds/.test(await page.evaluate(() => document.querySelector('dialog[open]').innerText)));
+  check('end asks for confirmation', (await openDialog()) === 1 && /Keep focusing/.test(await page.evaluate(() => document.querySelector('dialog[open]').innerText)));
   await clickText('dialog[open] button', /^\s*End session\s*$/);
   await sleep(400);
-  check('short session ends without saving', /Session ended\./.test(await page.evaluate(() => document.body.innerText)));
+  check('session ends early', /Session ended\./.test(await page.evaluate(() => document.body.innerText)));
   await clickText('button', /Done for now/);
   await sleep(300);
 
-  // 6. Quick thought and Captured thoughts
-  await clickText('button', /Quick thought/);
+  // 5. Quick thought and Captured thoughts
+  await clickText('button', /^\s*Thoughts/);
   await sleep(300);
   await page.type('dialog[open] textarea', 'Call the bank');
   await page.click('dialog[open] button[type="submit"]');
   await sleep(400);
   check('thought saved, dialog closed', (await openDialog()) === 0);
-  check('Thoughts button counts 1 open', await page.$$eval('button[aria-label^="Captured thoughts"]', (b) => b.some((x) => /1 open/.test(x.getAttribute('aria-label')))));
-  await page.evaluate(() => [...document.querySelectorAll('button[aria-label^="Captured thoughts"]')].find((b) => b.offsetParent).click());
+  check('Thoughts button counts 1 open', await page.$$eval('button[aria-label^="Thoughts"]', (b) => b.some((x) => /1 open/.test(x.getAttribute('aria-label')))));
+  await page.evaluate(() => [...document.querySelectorAll('button[aria-label^="Thoughts"]')].find((b) => b.offsetParent).click());
+  await sleep(300);
+  await clickText('dialog[open] button', /Captured thoughts \(1\)/);
   await sleep(300);
   check('captured thoughts list shows it', /Call the bank/.test(await page.evaluate(() => document.querySelector('dialog[open]').innerText)));
   await page.click('dialog[open] input[type="checkbox"]');
@@ -186,7 +172,7 @@ function defaultChrome() {
   await page.keyboard.press('Escape');
   await sleep(300);
 
-  // 7. Ambient sounds
+  // 6. Ambient sounds
   await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => /^Ambient/.test(b.getAttribute('aria-label') || b.textContent.trim()) && b.offsetParent).click());
   await sleep(300);
   await clickText('dialog[open] [role="radio"]', /^\s*Rain\s*$/);
@@ -196,57 +182,45 @@ function defaultChrome() {
   await page.keyboard.press('Escape');
   await sleep(300);
 
-  // 8. Immersive mode
+  // 7. Immersive mode
   await page.setViewport({ width: 1280, height: 800 });
   await page.click('button[aria-label="Enter immersive mode"]');
   await sleep(400);
-  check('immersive hides header and nav', (await page.$('button[aria-label="Exit immersive mode"]')) !== null && !(await page.$('app-site-header nav')));
+  check('immersive hides the header', (await page.$('button[aria-label="Exit immersive mode"]')) !== null && !(await page.$('app-site-header')));
   await page.click('button[aria-label="Exit immersive mode"]');
   await sleep(400);
   check('immersive exits', (await page.$('app-site-header')) !== null);
   await page.setViewport({ width: 390, height: 844 });
 
-  // 9. Settings: theme, language, defaults, persistence, clear all data
-  await go('/settings');
-  await clickText('[role="radio"]', /^\s*Dark\s*$/);
+  // 8. Theme, language and last choices persist
+  const isDark = () => page.$eval('html', (h) => h.classList.contains('dark'));
+  const language = async (name) => {
+    await page.click('app-language-menu button');
+    await sleep(200);
+    await clickText('[role="menuitemradio"]', name);
+    await sleep(300);
+  };
+  const was = await isDark();
+  await page.click('app-theme-toggle button');
   await sleep(200);
-  check('dark theme applies at once', await page.$eval('html', (h) => h.classList.contains('dark')));
-  await clickText('[role="radio"]', /Español/);
-  await sleep(300);
-  check('Spanish applies at once', (await page.$eval('html', (h) => h.lang)) === 'es' && (await text('h1')) === 'Ajustes');
+  check('theme changes at once', (await isDark()) !== was);
+  await language(/Español/);
+  await clickText('[role="radio"]', /^\s*Flujo\s*$/);
+  await sleep(200);
   await page.reload({ waitUntil: 'networkidle0' });
   await sleep(300);
-  check('theme and language persist after reload', (await page.$eval('html', (h) => h.classList.contains('dark') && h.lang === 'es')));
-  await clickText('[role="radio"]', /Català/);
-  await sleep(300);
+  check('theme, language and mode persist after reload', (await isDark()) !== was && (await page.$eval('html', (h) => h.lang)) === 'es' && /Encuentra tu ritmo\./.test(await page.evaluate(() => document.body.innerText)));
+  await language(/Català/);
   check('Catalan applies', (await page.$eval('html', (h) => h.lang)) === 'ca');
-  await clickText('[role="radio"]', /English/);
-  await sleep(300);
-  await clickText('[role="radio"]', /^\s*Flow\s*$/);
-  await sleep(200);
-  await go('/focus');
-  check('default mode used on Focus', /Find your rhythm\./.test(await page.evaluate(() => document.body.innerText)));
-  await go('/settings');
-  check('version shown', /Version \d+\.\d+\.\d+/.test(await page.evaluate(() => document.body.innerText)));
-  await clickText('button', /Credits & licenses/);
-  await sleep(300);
-  check('credits dialog', /Inter/.test(await page.evaluate(() => document.querySelector('dialog[open]')?.innerText || '')));
-  await page.keyboard.press('Escape');
-  await sleep(300);
-  await clickText('button', /Clear all data/);
-  await sleep(300);
-  await clickText('dialog[open] button', /Clear all data/);
-  await sleep(500);
-  const afterClear = await page.evaluate(() => Object.keys(localStorage));
-  check('clear all data keeps only the language', afterClear.every((k) => k === 'axis-lang'), afterClear.join(','));
+  await language(/English/);
 
-  // 10. Privacy
+  // 9. Privacy
   const store = await page.evaluate(() => ({ cookies: document.cookie, idb: indexedDB.databases ? indexedDB.databases() : [] }));
   const keys = await page.evaluate(() => Object.keys(localStorage).filter((k) => k !== '__shift'));
   check('only axis-* keys in localStorage', keys.every((k) => k.startsWith('axis-')), keys.join(','));
   check('no cookies', !store.cookies);
 
-  // 11. Layout and accessibility basics
+  // 10. Layout and accessibility basics
   const overflow = [];
   for (const r of ['/', ...ROUTES]) {
     await go(r);
@@ -278,7 +252,7 @@ function defaultChrome() {
   });
   check('visible focus ring', ring);
 
-  // 12. Landing
+  // 11. Landing
   const landing = await go('/');
   await page.evaluate(() => {
     localStorage.clear();
@@ -386,6 +360,49 @@ function defaultChrome() {
   const calm = await visit((p) => p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]));
   check('reduced motion rests at 25:00, with nothing to pause', (await calm.$eval('[data-clock]', (e) => e.textContent.trim())) === '25:00' && (await calm.$('app-living-timer button')) === null);
   await calm.close();
+  await page.bringToFront();
+
+  // 12. Footer: the signature alone where the app cannot be installed; elsewhere, also the install action
+  const desktop = await (await browser.createBrowserContext()).newPage();
+  await desktop.setViewport({ width: 1280, height: 800 });
+  await desktop.goto(BASE + '/focus', { waitUntil: 'networkidle0' });
+  check('desktop footer is only the signature', await desktop.evaluate(() => !document.querySelector('[data-install]') && document.querySelector('app-site-footer a')?.target === '_blank'));
+  await desktop.close();
+  const phone = async (setup, as = null) => {
+    const p = await (await browser.createBrowserContext()).newPage();
+    p.on('pageerror', (e) => errors.push(e.message));
+    if (as) await p.setUserAgent({ userAgent: as });
+    await p.setViewport({ width: 390, height: 664, isMobile: true, hasTouch: true });
+    await p.evaluateOnNewDocument(setup);
+    await p.goto(BASE + '/focus', { waitUntil: 'networkidle0' });
+    await sleep(300);
+    return p;
+  };
+  const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
+  const ios = await phone(() => {}, IPHONE);
+  await ios.tap('[data-install]');
+  const steps = await ios.$eval('app-site-footer dialog', (d) => ({ open: d.open, title: d.querySelector('h2').textContent, steps: d.querySelectorAll('li').length, fits: d.getBoundingClientRect().bottom <= innerHeight && d.getBoundingClientRect().top >= 0 }));
+  check('iPhone: install explains the three steps', steps.open && steps.steps === 3 && steps.title === 'Add AXIS to your home screen' && steps.fits, JSON.stringify(steps));
+  await ios.tap('app-site-footer dialog button');
+  check('the steps close and give focus back', await ios.evaluate(() => !document.querySelector('app-site-footer dialog').open && document.activeElement?.hasAttribute('data-install')));
+  await ios.close();
+  const android = await phone(() => {
+    // The browser's offer arrives before the app has started.
+    document.addEventListener('DOMContentLoaded', () => {
+      const event = new Event('beforeinstallprompt', { cancelable: true });
+      event.prompt = async () => { window.__prompted = true; };
+      event.userChoice = Promise.resolve({ outcome: 'accepted' });
+      dispatchEvent(event);
+    });
+  });
+  const offered = (await android.$('[data-install]')) !== null;
+  await android.tap('[data-install]');
+  await sleep(200);
+  check('Android: install opens the browser dialog, then only the signature stays', offered && (await android.evaluate(() => window.__prompted && !document.querySelector('[data-install]') && !!document.querySelector('app-site-footer a'))));
+  await android.close();
+  const added = await phone(() => Object.defineProperty(navigator, 'standalone', { value: true }), IPHONE);
+  check('installed: no install action', (await added.$('[data-install]')) === null && (await added.$('app-site-footer a')) !== null);
+  await added.close();
   await page.bringToFront();
 
   // 13. Service worker, console and network

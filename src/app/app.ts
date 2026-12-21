@@ -1,21 +1,19 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { ImmersiveService } from './core/immersive.service';
-import { InstallService } from './core/install.service';
 import { CompletionPopup } from './focus/completion-popup';
+import { FocusSessionService } from './focus/focus-session.service';
 import { LanguageService } from './core/language.service';
-import { BottomNav } from './ui/bottom-nav';
 import { SiteFooter } from './ui/site-footer';
 import { SiteHeader } from './ui/site-header';
 
 /**
- * Application shell: one responsive layout. Mobile (< 768 px): header and bottom navigation.
- * Tablet and desktop: header with the navigation and a discreet footer. Immersive mode hides all
- * three and leaves the page alone.
+ * Application shell: a header and one screen, Focus (Jose, 2026-12-21: no History, Settings,
+ * or navigation). The footer shows only while no session is on; immersive mode hides both.
  */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, SiteHeader, SiteFooter, BottomNav, CompletionPopup],
+  imports: [RouterOutlet, SiteHeader, SiteFooter, CompletionPopup],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex min-h-dvh flex-col' },
   template: `
@@ -33,18 +31,14 @@ import { SiteHeader } from './ui/site-header';
     <main #main id="main" tabindex="-1" class="flex flex-1 flex-col outline-none">
       <router-outlet />
     </main>
-    @if (shell) {
-      <app-site-footer class="hidden md:block" />
-      <app-bottom-nav class="sticky bottom-0 md:hidden" />
+    @if (shell && !focus.session()) {
+      <app-site-footer />
     }
     <app-completion-popup />
   `,
 })
 export class App {
   protected readonly i18n = inject(LanguageService);
+  protected readonly focus = inject(FocusSessionService);
   protected readonly immersive = inject(ImmersiveService);
-
-  constructor() {
-    inject(InstallService);
-  }
 }
