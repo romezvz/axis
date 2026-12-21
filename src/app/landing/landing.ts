@@ -56,7 +56,7 @@ import { LivingTimer } from './living-timer';
     </main>
 
     <footer class="flex justify-center pb-4">
-      <a href="https://romezvz.com" target="_blank" rel="noopener" class="btn-quiet text-body-sm"
+      <a href="https://romezvz.com" target="_blank" rel="noopener" class="btn-quiet"
         >{{ l.signature }}<span class="sr-only"> {{ l.newTab }}</span></a
       >
     </footer>
