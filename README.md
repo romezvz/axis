@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://axis.romezvz.com"><img src="public/og-image.png" alt="AXIS — One thing at a time. A focus timer showing 15:32 in a session" width="100%"></a>
+  <a href="https://axis.romezvz.com"><img src="public/og-image.png" alt="axis. — a focus timer at 15:31 inside a ring. One thing at a time." width="100%"></a>
 </p>
 
 <p align="center">
