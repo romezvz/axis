@@ -14,6 +14,8 @@ import { LanguageService } from '../core/language.service';
 const TOTAL_MS = minutesToMs(25);
 /** Ring length in path units: one per second, so a dash offset reads as seconds. */
 const RING = TOTAL_MS / 1000;
+/** Ten small steps a second look continuous at this size. */
+const STEP_MS = 100;
 
 /**
  * The landing's 25-minute countdown. Display only: it knows nothing about sessions, history, sound
@@ -22,6 +24,9 @@ const RING = TOTAL_MS / 1000;
  *
  * The dot moves clockwise from twelve; the line ahead of it is the time left. The parent sets the
  * diameter in `--size`.
+ *
+ * The whole dial is the pause button (WCAG 2.2.2). Its icon shows only when it helps: under a mouse,
+ * with keyboard focus or while paused. With reduced motion it rests at 25:00, with nothing to pause.
  */
 @Component({
   selector: 'app-living-timer',
@@ -66,25 +71,44 @@ const RING = TOTAL_MS / 1000;
         >{{ clock() }}</span
       >
     </div>
-    <button
-      type="button"
-      (click)="toggle()"
-      [attr.aria-label]="playing() ? l.pause : l.play"
-      [title]="playing() ? l.pause : l.play"
-      class="focus-ring absolute bottom-[11%] left-1/2 flex size-11 -translate-x-1/2 items-center justify-center rounded-full text-secondary transition-colors duration-state-change ease-state-change hover:text-on-background"
-    >
-      <svg [appIcon]="playing() ? 'pause' : 'play'" class="size-3.5 fill-current"></svg>
-    </button>
+    @if (!reducedMotion) {
+      <button
+        type="button"
+        (click)="toggle()"
+        [attr.aria-label]="playing() ? l.pause : l.play"
+        class="toggle focus-ring absolute inset-0 rounded-full text-secondary"
+        [class.paused]="!playing()"
+      >
+        <svg
+          [appIcon]="playing() ? 'pause' : 'play'"
+          class="hint absolute bottom-[16%] left-1/2 size-3.5 -translate-x-1/2 fill-current"
+        ></svg>
+      </button>
+    }
+  `,
+  styles: `
+    .hint {
+      opacity: 0;
+      transition: opacity 280ms;
+    }
+    .toggle.paused .hint,
+    .toggle:focus-visible .hint {
+      opacity: 1;
+    }
+    /* Only real hover: on touch it would stick after a tap. */
+    @media (hover: hover) {
+      .toggle:hover .hint {
+        opacity: 1;
+      }
+    }
   `,
 })
 export class LivingTimer {
   protected readonly i18n = inject(LanguageService);
   protected readonly ring = RING;
 
-  private readonly reducedMotion =
+  protected readonly reducedMotion =
     inject(DOCUMENT).defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-  /** Ten small steps a second look continuous at this size; with reduced motion, one per second. */
-  private readonly stepMs = this.reducedMotion ? 1000 : 100;
 
   protected readonly playing = signal(false);
   private readonly elapsedMs = signal(0);
@@ -98,7 +122,6 @@ export class LivingTimer {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timeout));
-    // With reduced motion it waits at 25:00 until asked.
     if (!this.reducedMotion) this.toggle();
   }
 
@@ -119,7 +142,7 @@ export class LivingTimer {
         this.elapsedMs.set(performance.now() - this.startedAt);
         this.schedule();
       },
-      this.stepMs - (this.elapsedMs() % this.stepMs),
+      STEP_MS - (this.elapsedMs() % STEP_MS),
     );
   }
 }

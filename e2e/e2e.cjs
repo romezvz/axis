@@ -321,6 +321,32 @@ function defaultChrome() {
   await page.click('button[aria-label="Play the animation"]');
   await sleep(1500);
   check('resume continues', (await clock()) < held);
+  // The whole composition is the pause button; its icon shows only under a mouse, with keyboard focus or while paused.
+  const dial = await (await browser.createBrowserContext()).newPage();
+  const icon = async () => {
+    await sleep(400);
+    return dial.$eval('app-living-timer .hint', (i) => getComputedStyle(i).opacity === '1');
+  };
+  await dial.setViewport({ width: 1280, height: 800 });
+  await dial.goto(BASE + '/', { waitUntil: 'networkidle0' });
+  const seen = [await icon()];
+  await dial.hover('app-living-timer button');
+  seen.push(await icon());
+  await dial.mouse.move(5, 5);
+  seen.push(await icon());
+  await dial.focus('app-living-timer button');
+  await dial.keyboard.press('Space');
+  seen.push(await icon());
+  check('pause icon hidden at rest, shown under the mouse and while paused', seen.join() === 'false,true,false,true', seen.join());
+  await dial.setViewport({ width: 390, height: 844, hasTouch: true, isMobile: true });
+  await dial.goto(BASE + '/', { waitUntil: 'networkidle0' });
+  const touched = [await icon()];
+  await dial.tap('app-living-timer button');
+  touched.push(await icon());
+  await dial.tap('app-living-timer button');
+  touched.push(await icon());
+  check('a tap pauses and shows how to resume, another hides it', touched.join() === 'false,true,false', touched.join());
+  await dial.close();
   check('landing writes nothing', (await page.evaluate(() => localStorage.length)) === 0);
   await page.click('app-language-menu button');
   await sleep(200);
@@ -358,7 +384,7 @@ function defaultChrome() {
   check('the installed app starts at Focus, also from /', (await app.evaluate(() => location.pathname)) === '/focus' && (await app.$('app-focus-page')) !== null);
   await app.close();
   const calm = await visit((p) => p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]));
-  check('reduced motion waits at 25:00', (await calm.$eval('[data-clock]', (e) => e.textContent.trim())) === '25:00' && (await calm.$('button[aria-label="Play the animation"]')) !== null);
+  check('reduced motion rests at 25:00, with nothing to pause', (await calm.$eval('[data-clock]', (e) => e.textContent.trim())) === '25:00' && (await calm.$('app-living-timer button')) === null);
   await calm.close();
   await page.bringToFront();
 

@@ -68,9 +68,10 @@ describe('LivingTimer', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('waits at 25:00 with reduced motion', () => {
+  it('rests at 25:00 with reduced motion, with nothing to pause', () => {
     window.matchMedia = (() => ({ matches: true })) as unknown as typeof window.matchMedia;
     create();
     expect(after(10_000).clock).toBe('25:00');
+    expect((fixture.nativeElement as HTMLElement).querySelector('button')).toBeNull();
   });
 });
