@@ -9,7 +9,7 @@ const THEME_COLOR = { light: '#F5F7FA', dark: '#0B0E13' } as const;
 
 /**
  * Light or dark theme via the `dark` class on <html> (Tailwind `darkMode: 'class'`).
- * Dark by default, whatever the system uses (Jose, 2026-12-21). The inline script in index.html
+ * Light by default, whatever the system uses, as in PROOF and LORE (Jose, 2026-12-22). The inline script in index.html
  * applies a saved choice before first paint; this service keeps it in sync and saves changes.
  */
 @Injectable({ providedIn: 'root' })
@@ -40,9 +40,9 @@ export class ThemeService {
 
   private readDark(): boolean {
     try {
-      return this.storage?.getItem(THEME_STORAGE_KEY) !== 'light';
+      return this.storage?.getItem(THEME_STORAGE_KEY) === 'dark';
     } catch {
-      return true;
+      return false;
     }
   }
 }

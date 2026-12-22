@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <script>
@@ -21,7 +21,7 @@
       name="description"
       content="A minimal focus timer to start working, stay with one thing and set distractions aside. Free, private, no account."
     />
-    <meta name="theme-color" content="#0B0E13" />
+    <meta name="theme-color" content="#F5F7FA" />
     <link rel="canonical" href="https://axis.romezvz.com/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="AXIS" />
@@ -31,7 +31,7 @@
       property="og:description"
       content="A minimal focus timer to start working, stay with one thing and set distractions aside. Free, private, no account."
     />
-    <meta property="og:image" content="https://axis.romezvz.com/og-image.png?v=3" />
+    <meta property="og:image" content="https://axis.romezvz.com/og-image.png?v=4" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta
@@ -47,7 +47,7 @@
       });
     </script>
     <script>
-      // Dark by default. Saved theme (`axis-theme`: light or dark) and language (`axis-lang`), applied
+      // Light and English by default. Saved theme (`axis-theme`: light or dark) and language (`axis-lang`), applied
       // before first paint. Mirrors ThemeService and LanguageService.
       (function () {
         var theme = null;
@@ -56,11 +56,11 @@
           theme = localStorage.getItem('axis-theme');
           lang = localStorage.getItem('axis-lang') || 'en';
         } catch (e) {
-          // Storage unavailable: dark, in English.
+          // Storage unavailable: light, in English.
         }
-        if (theme === 'light') {
-          document.documentElement.classList.remove('dark');
-          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#F5F7FA');
+        if (theme === 'dark') {
+          document.documentElement.classList.add('dark');
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0B0E13');
         }
         if (lang === 'es' || lang === 'ca') document.documentElement.lang = lang;
       })();

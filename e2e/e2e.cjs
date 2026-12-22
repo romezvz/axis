@@ -433,13 +433,15 @@ function defaultChrome() {
   await page.bringToFront();
 
   const fresh = await (await browser.createBrowserContext()).newPage();
-  await fresh.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }]);
+  await fresh.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'dark' }]);
+  await fresh.setExtraHTTPHeaders({ 'Accept-Language': 'es-ES,es;q=0.9' });
+  await fresh.evaluateOnNewDocument(() => Object.defineProperty(navigator, 'language', { value: 'es-ES' }));
   const themes = [];
   for (const u of ['/', '/focus']) {
     await fresh.goto(BASE + u, { waitUntil: 'networkidle0' });
-    themes.push(await fresh.$eval('html', (h) => h.classList.contains('dark')));
+    themes.push(await fresh.$eval('html', (h) => h.classList.contains('dark') || h.lang !== 'en'));
   }
-  check('dark by default, whatever the system uses', themes.every((dark) => dark === true), themes.join(' '));
+  check('light and in English by default, whatever the system uses', themes.every((dark) => dark === false), themes.join(' '));
   await fresh.close();
   await page.bringToFront();
 

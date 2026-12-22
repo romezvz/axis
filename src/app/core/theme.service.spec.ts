@@ -14,28 +14,28 @@ describe('ThemeService', () => {
     document.documentElement.classList.remove('dark');
   });
 
-  it('is dark by default and saves nothing', () => {
-    expect(createService().dark()).toBe(true);
-    expect(onScreen()).toBe(true);
+  it('is light by default and saves nothing', () => {
+    expect(createService().dark()).toBe(false);
+    expect(onScreen()).toBe(false);
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
   });
 
-  it('restores a saved light theme', () => {
-    localStorage.setItem(THEME_STORAGE_KEY, 'light');
-    expect(createService().dark()).toBe(false);
-    expect(onScreen()).toBe(false);
+  it('restores a saved dark theme', () => {
+    localStorage.setItem(THEME_STORAGE_KEY, 'dark');
+    expect(createService().dark()).toBe(true);
+    expect(onScreen()).toBe(true);
   });
 
   it('takes any other saved value, such as the old "system", as the default', () => {
     localStorage.setItem(THEME_STORAGE_KEY, 'system');
-    expect(createService().dark()).toBe(true);
+    expect(createService().dark()).toBe(false);
   });
 
   it('toggles and saves the choice', () => {
     const service = createService();
     service.toggle();
     TestBed.tick();
-    expect(onScreen()).toBe(false);
-    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
+    expect(onScreen()).toBe(true);
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
   });
 });

@@ -17,7 +17,7 @@ AXIS is a minimal focus timer: start working, stay with one thing and set distra
 <p align="center">
   <img src="docs/screenshots/mobile-session.png" alt="A session in progress, with 15:31 left" width="200">
   <img src="docs/screenshots/mobile-ambient.png" alt="Ambient sounds: music, nature and noise" width="200">
-  <img src="docs/screenshots/mobile-light.png" alt="AXIS focus screen in the light theme" width="200">
+  <img src="docs/screenshots/mobile-dark.png" alt="AXIS focus screen in the dark theme" width="200">
 </p>
 
 ## Features
@@ -28,7 +28,7 @@ AXIS is a minimal focus timer: start working, stay with one thing and set distra
 - **Quick thoughts:** park a thought without leaving the session and come back to it later.
 - **Ambient sound,** synthesised live with the Web Audio API: generative music (Lofi, Calm), nature (rain, ocean, forest, fireplace) and noise (white, brown). No audio files, no streaming, never the same loop twice.
 - **End of session:** a completion tone, the next step, and a system notification when AXIS is in the background (the browser asks for permission the first time you start).
-- **No settings screen:** language (English, Spanish, Catalan) and theme (dark by default) are in the header, and AXIS opens with the mode and length you used last.
+- **No settings screen:** language (English, Spanish, Catalan) and theme (light by default) are in the header, and AXIS opens with the mode and length you used last.
 - **PWA:** installable (from the footer on phones and tablets, with the steps on iPhone), and works offline after the first visit. The installed app opens with a two-second animation of its own (never with a session running); a tap skips it.
 
 ## Privacy
