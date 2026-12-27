@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://axis.romezvz.com"><img src="public/og-image.png" alt="axis. — a focus timer at 15:31 inside a ring. One thing at a time." width="100%"></a>
+  <a href="https://axis.romezvz.com"><img src="docs/cover.png" alt="axis. — a focus timer at 15:31 inside a ring. One thing at a time." width="100%"></a>
 </p>
 
 <p align="center">
@@ -26,9 +26,9 @@ AXIS is a minimal focus timer: start working, stay with one thing and set distra
 - **Breaks** of 5, 10 or 15 minutes after a session, always skippable.
 - **Immersive mode:** the same session with nothing else on screen, full screen when available.
 - **Quick thoughts:** park a thought without leaving the session and come back to it later.
-- **Ambient sound,** synthesised live with the Web Audio API: generative music (Lofi, Calm), nature (rain, ocean, forest, fireplace) and noise (white, brown). No audio files, no streaming, never the same loop twice.
+- **Ambient sound,** synthesised live with the Web Audio API: generative music (Lofi, Calm), nature (rain, ocean, forest, fireplace) and noise (white, brown). No audio files, no streaming, never the same loop twice. The chosen sound (Lofi at first) starts and stops with the clock.
 - **End of session:** a completion tone, the next step, and a system notification when AXIS is in the background (the browser asks for permission the first time you start).
-- **No settings screen:** language (English, Spanish, Catalan) and theme (light by default) are in the header, and AXIS opens with the mode and length you used last.
+- **No settings screen:** language (Spanish by default, English, Catalan) and theme (light by default) are in the header, and AXIS opens with the mode and length you used last.
 - **PWA:** installable (from the footer on phones and tablets, with the steps on iPhone), and works offline after the first visit. The installed app opens with a two-second animation of its own (never with a session running); a tap skips it.
 
 ## Privacy
@@ -103,7 +103,7 @@ e2e/                      # end-to-end suite (Puppeteer + installed Chrome)
 ## Quality
 
 - **CI:** every push and pull request runs the Prettier check, the strict type check, the unit tests and a production build ([workflow](.github/workflows/ci.yml)).
-- **End-to-end:** 65 checks in a real Chrome, including the landing, complete timer sessions with a shifted clock, reloads mid-session, breaks, thoughts, ambient sound, immersive mode, the install action, the opening of the installed app, privacy, layouts from 320 to 1920 px, accessible names and focus. See [`e2e/`](e2e/).
+- **End-to-end:** 73 checks in a real Chrome, including the landing, complete timer sessions with a shifted clock, reloads mid-session, breaks, thoughts, ambient sound, immersive mode, the install action, the opening of the installed app, privacy, layouts from 320 to 1920 px, accessible names and focus. See [`e2e/`](e2e/).
 - **Accessibility:** one `h1` per view, skip link, 44 px touch targets, `role="timer"` with a polite live region, keyboard-operable radio groups, and `prefers-reduced-motion` respected.
 - **Security:** a strict Content Security Policy limited to the app's own origin, HSTS, COOP and the usual hardening headers in [`public/_headers`](public/_headers). No runtime dependencies beyond Angular.
 - **Dependencies:** Dependabot opens grouped monthly updates.

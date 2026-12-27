@@ -1,5 +1,5 @@
 // Local stand-in for Cloudflare Workers static assets: serves a production build with the rules
-// of public/_headers (CSP included) and the app's not-found mode.
+// of public/_headers (CSP included) and public/_redirects, and the app's not-found mode.
 // Usage: node serve.cjs <dist/browser> <port> [spa|404]
 const http = require('http');
 const fs = require('fs');
@@ -41,16 +41,28 @@ if (fs.existsSync(headersFile)) {
   }
 }
 
+// _redirects: "from to [status]", exact paths only. 200 serves the target under the same address.
+const redirectsFile = path.join(root, '_redirects');
+const redirects = fs.existsSync(redirectsFile)
+  ? fs
+      .readFileSync(redirectsFile, 'utf8')
+      .split(/\r?\n/)
+      .filter((line) => line.trim() && !line.startsWith('#'))
+      .map((line) => line.trim().split(/\s+/))
+  : [];
+
 http
   .createServer((req, res) => {
     const urlPath = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-    let file = path.join(root, urlPath);
+    const [, to, code = '302'] = redirects.find(([from]) => from === urlPath) || [];
+    if (to && code !== '200') return res.writeHead(+code, { Location: to }).end();
+    let file = path.join(root, to || urlPath);
     let status = 200;
     const exists = file.startsWith(root) && fs.existsSync(file) && fs.statSync(file).isFile();
     if (!exists) {
       const index = path.join(file, 'index.html');
       if (fs.existsSync(index)) file = index;
-      else if (mode === '404' && urlPath !== '/') [file, status] = [path.join(root, '404.html'), 404];
+      else if (mode === '404' && urlPath !== '/' && !to) [file, status] = [path.join(root, '404.html'), 404];
       else file = path.join(root, 'index.html');
     }
     const headers = { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' };

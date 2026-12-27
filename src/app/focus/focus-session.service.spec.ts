@@ -95,7 +95,7 @@ describe('FocusSessionService', () => {
       vi.spyOn(document, 'hasFocus').mockReturnValue(false);
       runTimer();
       expect(show).toHaveBeenCalledOnce();
-      expect(show).toHaveBeenCalledWith('Session complete.', 'Write the spec');
+      expect(show).toHaveBeenCalledWith('Sesión completada.', 'Write the spec');
     });
 
     it('stays quiet when AXIS is in front', () => {

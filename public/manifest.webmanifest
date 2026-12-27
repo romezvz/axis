@@ -1,9 +1,9 @@
 {
   "id": "/",
-  "name": "AXIS — One thing at a time.",
+  "name": "AXIS — Una cosa a la vez.",
   "short_name": "AXIS",
-  "description": "A minimal focus timer to start working, stay with one thing and set distractions aside. Free, private, no account.",
-  "lang": "en",
+  "description": "Un temporizador minimalista para ponerte en marcha, centrarte en una sola cosa y dejar a un lado las distracciones. Gratis, privado y sin cuenta.",
+  "lang": "es",
   "start_url": "/focus",
   "scope": "/",
   "display": "standalone",

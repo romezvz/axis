@@ -1,7 +1,8 @@
 import { DOCUMENT } from '@angular/common';
-import { DestroyRef, Injectable, effect, inject, signal, untracked } from '@angular/core';
+import { DestroyRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { AudioService } from '../core/audio.service';
 import { isFiniteNumber, isRecord, oneOf, storedSignal } from '../core/storage';
+import { FocusSessionService } from '../focus/focus-session.service';
 import { Buffers, SOUNDS, SOUND_GROUPS, SoundId, Voice, startVoice } from './synth';
 
 export const AMBIENT_SOUNDS = [
@@ -18,17 +19,21 @@ export interface AmbientSettings {
   readonly volume: number;
 }
 
-const DEFAULT_AMBIENT: AmbientSettings = { sound: 'off', volume: 60 };
+const DEFAULT_AMBIENT: AmbientSettings = { sound: 'lofi', volume: 60 };
 
 /**
  * Ambient sounds and generative music, synthesised with the Web Audio API (see `synth/`): nothing
- * to download or license, and they work offline. The last sound and volume are remembered; after a reload the
- * sound starts again on the first interaction, because browsers block audio until then.
+ * to download or license, and they work offline. The chosen sound (Lofi until one is chosen, Jose,
+ * 2026-12-27) plays while the clock runs: it starts with the session or break, and stops on pause
+ * and at the end. Choosing one with the clock stopped plays it at once, to hear it. Sound and volume
+ * are remembered; after a reload mid-session the sound waits for the first interaction, because
+ * browsers block audio until then.
  */
 @Injectable({ providedIn: 'root' })
 export class AmbientService {
   private readonly audio = inject(AudioService);
   private readonly document = inject(DOCUMENT);
+  private readonly focus = inject(FocusSessionService);
   private readonly store = storedSignal<AmbientSettings>(
     'ambient',
     () => DEFAULT_AMBIENT,
@@ -40,19 +45,31 @@ export class AmbientService {
   private buffers: Buffers | null = null;
 
   readonly settings = this.store.value;
+  private readonly running = computed(() => this.focus.session()?.status === 'active');
+  /** A sound chosen with the clock stopped, until the clock next starts or stops. */
+  private readonly preview = signal(false);
+  /** What should be heard now. */
+  private readonly audible = computed<AmbientSound>(() =>
+    this.running() || this.preview() ? this.settings().sound : 'off',
+  );
   /** True while a saved sound waits for the first interaction to start. */
   readonly waiting = signal(false);
 
   constructor() {
     effect(() => {
-      const { sound, volume } = this.settings();
+      const sound = this.audible();
+      const { volume } = this.settings();
       untracked(() => this.apply(sound, volume));
+    });
+    effect(() => {
+      this.running();
+      untracked(() => this.preview.set(false));
     });
 
     const onGesture = () => {
       if (!this.waiting()) return;
       this.audio.unlock();
-      this.apply(this.settings().sound, this.settings().volume);
+      this.apply(this.audible(), this.settings().volume);
     };
     this.document.addEventListener('pointerdown', onGesture, true);
     this.document.addEventListener('keydown', onGesture, true);
@@ -65,6 +82,7 @@ export class AmbientService {
 
   select(sound: AmbientSound): void {
     this.audio.unlock();
+    this.preview.set(!this.running());
     this.store.update((settings) => ({ ...settings, sound }));
   }
 
@@ -84,7 +102,7 @@ export class AmbientService {
       this.waiting.set(true);
       context.onstatechange = () => {
         if (context.state === 'running' && this.waiting()) {
-          this.apply(this.settings().sound, this.settings().volume);
+          this.apply(this.audible(), this.settings().volume);
         }
       };
       return;

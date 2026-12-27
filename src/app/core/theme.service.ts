@@ -27,6 +27,10 @@ export class ThemeService {
         .querySelector('meta[name="theme-color"]')
         ?.setAttribute('content', dark ? THEME_COLOR.dark : THEME_COLOR.light);
     });
+    // Back may restore this page frozen, before a change made in the landing or the app.
+    this.document.defaultView?.addEventListener('pageshow', (event) => {
+      if (event.persisted) this.dark.set(this.readDark());
+    });
   }
 
   toggle(): void {

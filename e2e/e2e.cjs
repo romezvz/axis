@@ -25,8 +25,18 @@ function defaultChrome() {
     headless: true,
     args: ['--autoplay-policy=no-user-gesture-required', ...(process.env.CHROME_ARGS ? process.env.CHROME_ARGS.split('|') : [])],
   });
+  /** The checks read the English copy; the app itself starts in Spanish (checked on its own, with nothing saved). */
+  const inEnglish = (p) =>
+    p.evaluateOnNewDocument(() => {
+      try {
+        if (!localStorage.getItem('axis-lang')) localStorage.setItem('axis-lang', 'en');
+      } catch {
+        // about:blank has no storage.
+      }
+    });
   const context = await browser.createBrowserContext();
   const page = await context.newPage();
+  await inEnglish(page);
   await page.evaluateOnNewDocument(() => {
     const realNow = Date.now.bind(Date);
     window.__shift = Number(sessionStorage.getItem('__shift') || 0);
@@ -182,6 +192,70 @@ function defaultChrome() {
   await page.keyboard.press('Escape');
   await sleep(300);
 
+  // 6b. The sound follows the clock. What reaches the speakers is measured, not just the label.
+  const listener = await (await browser.createBrowserContext()).newPage();
+  listener.on('pageerror', (e) => errors.push(e.message));
+  await inEnglish(listener);
+  await listener.evaluateOnNewDocument(() => {
+    const connect = AudioNode.prototype.connect;
+    AudioNode.prototype.connect = function (target, ...rest) {
+      if (target instanceof AudioDestinationNode) {
+        window.__meter ??= new AnalyserNode(this.context, { fftSize: 32768 });
+        connect.call(this, window.__meter);
+      }
+      return connect.call(this, target, ...rest);
+    };
+  });
+  /** Heard (or silent) within a few seconds, and still so half a second later. */
+  const hears = async (want) => {
+    const loud = () =>
+      listener.evaluate(() => {
+        if (!window.__meter) return false;
+        const wave = new Float32Array(window.__meter.fftSize);
+        window.__meter.getFloatTimeDomainData(wave);
+        return Math.sqrt(wave.reduce((sum, v) => sum + v * v, 0) / wave.length) > 0.0005;
+      });
+    for (let i = 0; i < 30; i++) {
+      if ((await loud()) === want) {
+        await sleep(500);
+        if ((await loud()) === want) return true;
+      }
+      await sleep(200);
+    }
+    return false;
+  };
+  const press = (re) =>
+    listener.evaluate((src) => {
+      const all = [...(document.querySelector('dialog[open]') ?? document).querySelectorAll('button')];
+      all.find((b) => new RegExp(src).test(b.textContent.trim()) && b.offsetParent !== null).click();
+    }, re.source);
+  await listener.goto(BASE + '/focus', { waitUntil: 'networkidle0' });
+  check('Lofi is the default sound, silent until a session starts', /Ambient: Lofi/.test(await listener.evaluate(() => document.body.innerText)) && (await hears(false)));
+  await press(/^Start focus$/);
+  check('starting a session starts the music', await hears(true));
+  await press(/^Pause$/);
+  check('pausing the session silences it', await hears(false));
+  await press(/^Resume$/);
+  check('resuming brings it back', await hears(true));
+  await press(/^End session$/);
+  await sleep(300);
+  await press(/^End session$/);
+  check('ending the session stops it', await hears(false));
+  await press(/^Done for now$/);
+  await sleep(300);
+  await press(/^Ambient/);
+  await sleep(300);
+  await press(/^Rain$/);
+  check('choosing a sound without a session plays it', await hears(true));
+  await press(/^Off$/);
+  await listener.keyboard.press('Escape');
+  await sleep(300);
+  await press(/^Start focus$/);
+  await sleep(1500);
+  check('Off is respected when a session starts', await hears(false));
+  await listener.close();
+  await page.bringToFront();
+
   // 7. Immersive mode
   await page.setViewport({ width: 1280, height: 800 });
   await page.click('button[aria-label="Enter immersive mode"]');
@@ -321,7 +395,7 @@ function defaultChrome() {
   touched.push(await icon());
   check('a tap pauses and shows how to resume, another hides it', touched.join() === 'false,true,false', touched.join());
   await dial.close();
-  check('landing writes nothing', (await page.evaluate(() => localStorage.length)) === 0);
+  check('landing writes nothing', (await page.evaluate(() => Object.keys(localStorage).join())) === 'axis-lang');
   await page.click('app-language-menu button');
   await sleep(200);
   await clickText('[role="menuitemradio"]', /Español/);
@@ -373,6 +447,7 @@ function defaultChrome() {
     p.on('pageerror', (e) => errors.push(e.message));
     if (as) await p.setUserAgent({ userAgent: as });
     await p.setViewport({ width: 390, height: 664, isMobile: true, hasTouch: true });
+    await inEnglish(p);
     await p.evaluateOnNewDocument(setup);
     await p.goto(BASE + '/focus', { waitUntil: 'networkidle0' });
     await sleep(300);
@@ -432,16 +507,31 @@ function defaultChrome() {
   await opened.close();
   await page.bringToFront();
 
+  // Back may restore the landing from the back/forward cache (no load event): it must not show old preferences.
+  const returning = await (await browser.createBrowserContext()).newPage();
+  returning.on('pageerror', (e) => errors.push(e.message));
+  await returning.goto(BASE + '/', { waitUntil: 'networkidle0' });
+  await Promise.all([returning.waitForNavigation({ waitUntil: 'networkidle0' }), returning.click('main a[href="/focus"]')]);
+  await returning.evaluate(() => {
+    localStorage.setItem('axis-lang', 'ca');
+    localStorage.setItem('axis-theme', 'dark');
+    setTimeout(() => history.back());
+  });
+  await sleep(2500);
+  check('Back returns to the landing, up to date with the app', await returning.evaluate(() => location.pathname === '/' && document.documentElement.lang === 'ca' && document.documentElement.classList.contains('dark')));
+  await returning.close();
+  await page.bringToFront();
+
   const fresh = await (await browser.createBrowserContext()).newPage();
   await fresh.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'dark' }]);
-  await fresh.setExtraHTTPHeaders({ 'Accept-Language': 'es-ES,es;q=0.9' });
-  await fresh.evaluateOnNewDocument(() => Object.defineProperty(navigator, 'language', { value: 'es-ES' }));
+  await fresh.setExtraHTTPHeaders({ 'Accept-Language': 'en-US,en;q=0.9' });
+  await fresh.evaluateOnNewDocument(() => Object.defineProperty(navigator, 'language', { value: 'en-US' }));
   const themes = [];
   for (const u of ['/', '/focus']) {
     await fresh.goto(BASE + u, { waitUntil: 'networkidle0' });
-    themes.push(await fresh.$eval('html', (h) => h.classList.contains('dark') || h.lang !== 'en'));
+    themes.push(await fresh.$eval('html', (h) => h.classList.contains('dark') || h.lang !== 'es' || (location.pathname === '/' && localStorage.length > 0)));
   }
-  check('light and in English by default, whatever the system uses', themes.every((dark) => dark === false), themes.join(' '));
+  check('light and in Spanish by default, whatever the system uses, and the landing stores nothing', themes.every((dark) => dark === false), themes.join(' '));
   await fresh.close();
   await page.bringToFront();
 

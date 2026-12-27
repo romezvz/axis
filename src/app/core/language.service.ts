@@ -7,7 +7,7 @@ import { STORAGE_PREFIX, browserStorage, oneOf } from './storage';
 export const LANG_STORAGE_KEY = `${STORAGE_PREFIX}lang`;
 
 /**
- * Interface language: English by default, Spanish and Catalan on request. The choice is saved and
+ * Interface language: Spanish by default (Jose, 2026-12-27), English and Catalan on request. The choice is saved and
  * applies instantly, without a reload, so a running session is never interrupted.
  */
 @Injectable({ providedIn: 'root' })
@@ -21,6 +21,10 @@ export class LanguageService {
 
   constructor() {
     effect(() => this.document.documentElement.setAttribute('lang', this.lang()));
+    // The landing and the app are separate pages: Back may restore one frozen, before a change made in the other.
+    this.document.defaultView?.addEventListener('pageshow', (event) => {
+      if (event.persisted) this.lang.set(this.saved());
+    });
   }
 
   set(lang: Lang): void {
@@ -35,9 +39,9 @@ export class LanguageService {
   private saved(): Lang {
     try {
       const value = this.storage?.getItem(LANG_STORAGE_KEY);
-      return oneOf(value, LANGS) ? value : 'en';
+      return oneOf(value, LANGS) ? value : 'es';
     } catch {
-      return 'en';
+      return 'es';
     }
   }
 }
