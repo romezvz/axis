@@ -1,9 +1,9 @@
 /**
- * Interface copy in English (default), Spanish and Catalan. Voice from the Stitch design system:
+ * Interface copy in Spanish (default), English and Catalan. Voice from the Stitch design system:
  * precise and calm, sentence case, no exclamation marks.
  */
 
-export const LANGS = ['en', 'es', 'ca'] as const;
+export const LANGS = ['es', 'en', 'ca'] as const;
 export type Lang = (typeof LANGS)[number];
 
 /** BCP 47 locale for dates and times. */
