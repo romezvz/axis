@@ -1,4 +1,4 @@
-import { Injectable, computed } from '@angular/core';
+import { Injectable, computed, signal } from '@angular/core';
 import { createId, isFiniteNumber, isRecord, storedSignal } from '../core/storage';
 
 export interface Thought {
@@ -19,6 +19,9 @@ export class ThoughtsService {
   readonly openCount = computed(() => this.thoughts().filter((thought) => !thought.done).length);
   readonly hasDone = computed(() => this.thoughts().some((thought) => thought.done));
 
+  /** What was last deleted, so it can be brought back; forgotten when the list closes. */
+  readonly removed = signal<readonly Thought[]>([]);
+
   add(text: string): boolean {
     const clean = text.trim().slice(0, MAX_THOUGHT_LENGTH);
     if (!clean) return false;
@@ -38,11 +41,25 @@ export class ThoughtsService {
   }
 
   remove(id: string): void {
-    this.store.update((thoughts) => thoughts.filter((thought) => thought.id !== id));
+    this.drop((thought) => thought.id === id);
   }
 
   clearDone(): void {
-    this.store.update((thoughts) => thoughts.filter((thought) => !thought.done));
+    this.drop((thought) => thought.done);
+  }
+
+  /** Brings back what was last deleted, each in its place (newest first). */
+  undo(): void {
+    const back = this.removed();
+    this.removed.set([]);
+    this.store.update((thoughts) =>
+      [...thoughts, ...back].sort((a, b) => b.createdAt - a.createdAt),
+    );
+  }
+
+  private drop(gone: (thought: Thought) => boolean): void {
+    this.removed.set(this.thoughts().filter(gone));
+    this.store.update((thoughts) => thoughts.filter((thought) => !gone(thought)));
   }
 
   reset(): void {

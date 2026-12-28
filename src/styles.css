@@ -92,8 +92,9 @@
     @apply rounded-lg border border-border bg-surface;
   }
 
+  /* 16 px on touch screens: below that, iPhone zooms the page in when typing. */
   .field {
-    @apply w-full rounded border border-border bg-surface px-4 py-3 text-body-md text-on-surface placeholder:text-secondary transition-colors duration-state-change ease-state-change focus:border-border-strong focus:outline-none focus:ring-2 focus:ring-primary;
+    @apply w-full rounded border border-border bg-surface px-4 py-3 text-body-lg text-on-surface placeholder:text-secondary transition-colors duration-state-change ease-state-change focus:border-border-strong focus:outline-none focus:ring-2 focus:ring-primary mouse:text-body-md;
   }
 
   /* <dialog> (ui/dialog.ts): bottom sheet on mobile, centred modal from 768 px. */

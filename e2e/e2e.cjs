@@ -105,7 +105,7 @@ function defaultChrome() {
   await go('/focus');
   await clickText('[role="radio"]', /^\s*Timer\s*$/);
   await sleep(200);
-  await clickText('[role="radio"]', /^\s*15m\s*$/);
+  await clickText('[role="radio"]', /^\s*15 min\s*$/);
   await sleep(200);
   check('Timer at 15 min shows 15:00', (await text('section p.tabular-nums')) === '15:00');
   await page.type('input[enterkeyhint="go"]', 'Write the report');
@@ -182,6 +182,83 @@ function defaultChrome() {
   await page.keyboard.press('Escape');
   await sleep(300);
 
+  // 5b. Nothing written is lost: a closed note keeps its text, a deleted thought can come back.
+  const noteText = () => page.$eval('dialog[open] textarea', (e) => e.value);
+  await clickText('button', /^\s*Thoughts/);
+  await sleep(300);
+  await page.type('dialog[open] textarea', 'Half a thought');
+  await page.keyboard.press('Escape');
+  await sleep(300);
+  await clickText('button', /^\s*Thoughts/);
+  await sleep(300);
+  const afterEscape = await noteText();
+  await clickText('dialog[open] button', /Captured thoughts/);
+  await sleep(300);
+  await clickText('dialog[open] button', /New thought/);
+  await sleep(300);
+  check('a note closed without saving keeps its text', afterEscape === 'Half a thought' && (await noteText()) === 'Half a thought');
+  await page.click('dialog[open] button[type="submit"]');
+  await sleep(300);
+  await clickText('button', /^\s*Thoughts/);
+  await sleep(300);
+  const cleared = (await noteText()) === '';
+  await clickText('dialog[open] button', /Captured thoughts/);
+  await sleep(300);
+  const listed = () => page.evaluate(() => /Half a thought/.test(document.querySelector('dialog[open]').innerText));
+  await page.click('dialog[open] button[aria-label^="Delete thought"]');
+  await sleep(200);
+  const gone = !(await listed());
+  await clickText('dialog[open] button', /^\s*Undo\s*$/);
+  await sleep(200);
+  check('a deleted thought can be brought back', cleared && gone && (await listed()));
+  await page.click('dialog[open] button[aria-label^="Delete thought"]');
+  await page.keyboard.press('Escape');
+  await sleep(300);
+
+  // 5c. On touch screens: the clock keeps its place, actions stay on screen sideways, the screen stays on.
+  const touch = await (await browser.createBrowserContext()).newPage();
+  touch.on('pageerror', (e) => errors.push(e.message));
+  await inEnglish(touch);
+  await touch.evaluateOnNewDocument(() => {
+    window.__awake = 0;
+    const request = async () => {
+      window.__awake++;
+      return { released: false, release: async () => void window.__awake-- };
+    };
+    Object.defineProperty(navigator, 'wakeLock', { value: { request } });
+  });
+  await touch.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+  await touch.goto(BASE + '/focus', { waitUntil: 'networkidle0' });
+  const tapText = (src) =>
+    touch.evaluate((src) => [...document.querySelectorAll('button')].find((b) => new RegExp(src).test(b.textContent.trim()) && b.offsetParent).click(), src);
+  const top = () => touch.$eval('section p.tabular-nums', (e) => Math.round(e.getBoundingClientRect().top));
+  const awake = () => touch.evaluate(() => window.__awake);
+  const offScreen = async (src) => {
+    const out = [];
+    for (const [width, height] of [[667, 375], [844, 390]]) {
+      await touch.setViewport({ width, height, isMobile: true, hasTouch: true });
+      await sleep(150);
+      if (!(await touch.evaluate((src) => { const r = [...document.querySelectorAll('button')].find((b) => new RegExp(src).test(b.textContent.trim())).getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }, src))) out.push(src + ' ' + width);
+    }
+    await touch.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+    await sleep(150);
+    return out;
+  };
+  check('typing does not zoom the page on iPhone (16 px)', (await touch.$$eval('input[type="text"], textarea', (all) => all.every((e) => parseFloat(getComputedStyle(e).fontSize) >= 16))));
+  const hidden = await offScreen('Start focus');
+  const [topBefore, awakeBefore] = [await top(), await awake()];
+  await tapText('Start focus');
+  await sleep(400);
+  check('the clock stays in place when a session starts', Math.abs((await top()) - topBefore) <= 1, `${topBefore} → ${await top()}`);
+  hidden.push(...(await offScreen('Pause')));
+  check('sideways, start and pause are on screen', hidden.length === 0, hidden.join(', '));
+  const awakeRunning = await awake();
+  await tapText('Pause');
+  await sleep(300);
+  check('the screen stays on only while the clock runs', [awakeBefore, awakeRunning, await awake()].join() === '0,1,0', [awakeBefore, awakeRunning, await awake()].join());
+  await touch.close();
+  await page.bringToFront();
+
   // 6. Ambient sounds
   await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => /^Ambient/.test(b.getAttribute('aria-label') || b.textContent.trim()) && b.offsetParent).click());
   await sleep(300);
@@ -247,6 +324,10 @@ function defaultChrome() {
   await sleep(300);
   await press(/^Rain$/);
   check('choosing a sound without a session plays it', await hears(true));
+  await listener.keyboard.press('Escape');
+  check('and it stops when the panel closes', await hears(false));
+  await press(/^Ambient/);
+  await sleep(300);
   await press(/^Off$/);
   await listener.keyboard.press('Escape');
   await sleep(300);
@@ -332,11 +413,10 @@ function defaultChrome() {
     localStorage.clear();
     sessionStorage.clear();
   });
-  const clock = () => text('[data-clock]');
   const CTA = 'main a[href="/focus"]';
   check('landing at / with one h1 and the way in', landing.status() === 200 && (await path()) === '/' && (await text('h1')) === 'One thing at a time.' && (await page.$$('h1')).length === 1 && (await page.$(CTA)) !== null);
   const below = [];
-  for (const [w, h] of [[320, 568], [360, 640], [390, 664], [390, 844], [768, 1024], [1280, 720], [1440, 900]]) {
+  for (const [w, h] of [[320, 568], [360, 640], [390, 664], [390, 844], [768, 1024], [1280, 720], [1440, 900], [667, 375], [844, 390]]) {
     await page.setViewport({ width: w, height: h });
     await sleep(100);
     if (!(await page.$eval(CTA, (a) => a.getBoundingClientRect().bottom <= innerHeight))) below.push(w + 'x' + h);
@@ -344,54 +424,52 @@ function defaultChrome() {
   check('call to action on screen without scrolling', below.length === 0, below.join(' '));
   await page.setViewport({ width: 390, height: 844 });
   await go('/');
-  // Digits, ring and dot read in the same frame, with their real time. All in seconds left.
-  const sample = () =>
-    page.evaluate(() => {
-      const digits = document.querySelector('[data-clock]');
-      const [m, s] = digits.textContent.trim().split(':').map(Number);
-      const angle = Number(/rotate\(([\d.]+)/.exec(document.querySelector('[data-dot]').getAttribute('transform'))[1]);
-      return {
-        at: performance.now() / 1000,
-        digits: m * 60 + s,
-        ring: Number(document.querySelector('[data-ring]').getAttribute('stroke-dashoffset')) - 1500,
-        dot: 1500 - (angle / 360) * 1500,
-      };
-    });
-  const a = await sample();
-  await sleep(5000);
-  const b = await sample();
-  check('countdown starts at 25:00 and keeps real time', a.digits >= 1495 && Math.abs(a.ring - b.ring - (b.at - a.at)) < 0.25, (a.ring - b.ring).toFixed(2) + 's in ' + (b.at - a.at).toFixed(2) + 's');
-  check('digits, ring and dot agree', [a, b].every((x) => Math.ceil(x.ring - 1e-6) === x.digits && Math.abs(x.ring - x.dot) < 0.01));
+  // A row of tasks: one stands out at a time and no number runs.
+  const state = () =>
+    page.evaluate(() => ({
+      task: document.querySelector('[data-task]').textContent,
+      current: [...document.querySelectorAll('.current [data-clock]')].map((e) => e.textContent),
+      shown: [...new Set([...document.querySelectorAll('[data-clock]')].map((e) => e.textContent))].sort().join(' '),
+      width: document.documentElement.scrollWidth - innerWidth,
+    }));
+  const first = await state();
+  check('the landing opens with a task and its time', first.task === 'Write the report' && first.current.join() === '25:00', JSON.stringify(first));
+  const row = [];
+  for (let i = 0; i < 65; i++) {
+    row.push(await state());
+    await sleep(100);
+  }
+  check('one task stands out at a time and no number runs', row.every((s) => s.current.length === 1 && s.shown === '05:00 15:00 25:00 45:00' && s.width <= 0) && row.at(-1).current[0] === '15:00' && row.some((s) => s.task === 'Answer emails'), row.at(-1).current.join());
   await page.click('button[aria-label="Pause the animation"]');
-  const held = await clock();
-  await sleep(1500);
-  check('pause stops it', (await clock()) === held);
+  const held = await state();
+  await sleep(6500);
+  check('pause stops it', JSON.stringify(await state()) === JSON.stringify(held));
   await page.click('button[aria-label="Play the animation"]');
-  await sleep(1500);
-  check('resume continues', (await clock()) < held);
-  // The whole composition is the pause button; its icon shows only under a mouse, with keyboard focus or while paused.
+  await sleep(6500);
+  check('resume continues', (await state()).current[0] !== held.current[0]);
+  // The dial in the middle is the pause button; its icon shows only under a mouse, with keyboard focus or while paused.
   const dial = await (await browser.createBrowserContext()).newPage();
   const icon = async () => {
     await sleep(400);
-    return dial.$eval('app-living-timer .hint', (i) => getComputedStyle(i).opacity === '1');
+    return dial.$eval('app-task-row .hint', (i) => getComputedStyle(i).opacity === '1');
   };
   await dial.setViewport({ width: 1280, height: 800 });
   await dial.goto(BASE + '/', { waitUntil: 'networkidle0' });
   const seen = [await icon()];
-  await dial.hover('app-living-timer button');
+  await dial.hover('app-task-row button');
   seen.push(await icon());
   await dial.mouse.move(5, 5);
   seen.push(await icon());
-  await dial.focus('app-living-timer button');
+  await dial.focus('app-task-row button');
   await dial.keyboard.press('Space');
   seen.push(await icon());
   check('pause icon hidden at rest, shown under the mouse and while paused', seen.join() === 'false,true,false,true', seen.join());
   await dial.setViewport({ width: 390, height: 844, hasTouch: true, isMobile: true });
   await dial.goto(BASE + '/', { waitUntil: 'networkidle0' });
   const touched = [await icon()];
-  await dial.tap('app-living-timer button');
+  await dial.tap('app-task-row button');
   touched.push(await icon());
-  await dial.tap('app-living-timer button');
+  await dial.tap('app-task-row button');
   touched.push(await icon());
   check('a tap pauses and shows how to resume, another hides it', touched.join() === 'false,true,false', touched.join());
   await dial.close();
@@ -432,7 +510,7 @@ function defaultChrome() {
   check('the installed app starts at Focus, also from /', (await app.evaluate(() => location.pathname)) === '/focus' && (await app.$('app-focus-page')) !== null);
   await app.close();
   const calm = await visit((p) => p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]));
-  check('reduced motion rests at 25:00, with nothing to pause', (await calm.$eval('[data-clock]', (e) => e.textContent.trim())) === '25:00' && (await calm.$('app-living-timer button')) === null);
+  check('reduced motion rests at the first task, with nothing to pause', (await calm.$eval('.current [data-clock]', (e) => e.textContent.trim())) === '25:00' && (await calm.$('app-task-row button')) === null);
   await calm.close();
   await page.bringToFront();
 

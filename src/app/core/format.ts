@@ -12,15 +12,15 @@ export function formatClock(ms: number, roundUp = false): string {
   return hours > 0 ? `${hours}:${mmss}` : mmss;
 }
 
-/** Focused time summary: `0m`, `45s`, `25m`, `1h 40m`, `2h`. Rounded down. */
+/** Focused time summary: `0 min`, `45 s`, `25 min`, `1 h 40 min`, `2 h`. Rounded down. */
 export function formatDuration(ms: number): string {
-  // Short sessions show seconds, so a 40-second session does not read as "0m".
-  if (ms >= 1000 && ms < MINUTE) return `${Math.floor(ms / 1000)}s`;
+  // Short sessions show seconds, so a 40-second session does not read as "0 min".
+  if (ms >= 1000 && ms < MINUTE) return `${Math.floor(ms / 1000)} s`;
   const minutes = Math.floor(Math.max(0, ms) / MINUTE);
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
-  if (hours === 0) return `${rest}m`;
-  return rest === 0 ? `${hours}h` : `${hours}h ${pad(rest)}m`;
+  if (hours === 0) return `${rest} min`;
+  return rest === 0 ? `${hours} h` : `${hours} h ${pad(rest)} min`;
 }
 
 export const minutesToMs = (minutes: number) => minutes * MINUTE;

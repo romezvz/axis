@@ -78,6 +78,12 @@ module.exports = {
     require('@tailwindcss/forms'),
     // Compact controls only where there is a mouse: on touch screens they keep their 44 px.
     ({ addVariant }) => addVariant('mouse', '@media (min-width: 768px) and (pointer: fine)'),
+    // Phones held sideways (and very low windows): two columns, so the actions stay on screen.
+    ({ addVariant }) =>
+      addVariant(
+        'flat',
+        '@media (orientation: landscape) and (max-height: 500px) and (min-width: 560px)',
+      ),
     // Where the footer shows (not on low desktop windows nor on phones held sideways), and the low
     // phones where it takes less room.
     ({ addVariant }) =>

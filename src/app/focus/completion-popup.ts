@@ -15,7 +15,9 @@ import { Icon } from '../core/icon';
 import { LanguageService } from '../core/language.service';
 import { FOCUS_PATH } from '../core/navigation';
 import { Dialog } from '../ui/dialog';
+import { SegmentOption, Segmented } from '../ui/segmented';
 import { FocusSessionService } from './focus-session.service';
+import { BREAK_MINUTES, BreakMinutes } from './session';
 
 /**
  * "Session complete" popup, shown on any page (and in immersive mode) the moment a session or a
@@ -24,7 +26,7 @@ import { FocusSessionService } from './focus-session.service';
  */
 @Component({
   selector: 'app-completion-popup',
-  imports: [Dialog, Icon],
+  imports: [Dialog, Icon, Segmented],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'contents' },
   template: `
@@ -67,8 +69,17 @@ import { FocusSessionService } from './focus-session.service';
                 {{ f.keepFocusing }}
               </button>
             } @else {
+              <app-segmented
+                class="mb-1"
+                variant="chips"
+                [options]="breakOptions"
+                [value]="focus.breakMinutes()"
+                (valueChange)="focus.setBreakMinutes($event)"
+                [label]="f.breakLength"
+                [fill]="true"
+              />
               <button type="button" autofocus (click)="startBreak()" class="btn-primary">
-                {{ f.startBreak }} · {{ focus.breakMinutes() }}m
+                {{ f.startBreak }}
               </button>
               @if (s.mode === 'timer') {
                 <button type="button" (click)="act(focus.again)" class="btn-secondary">
@@ -92,6 +103,9 @@ export class CompletionPopup {
   protected readonly i18n = inject(LanguageService);
   protected readonly focus = inject(FocusSessionService);
   protected readonly duration = formatDuration;
+  protected readonly breakOptions: readonly SegmentOption<BreakMinutes>[] = BREAK_MINUTES.map(
+    (minutes) => ({ value: minutes, label: `${minutes} min` }),
+  );
 
   /** The finished session while it is still the current one and not yet acted on. */
   protected readonly session = computed(() => {

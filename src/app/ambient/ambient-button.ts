@@ -32,13 +32,18 @@ const SOUND_ICONS: Record<AmbientSound, IconName> = {
       type="button"
       (click)="menu.open(trigger)"
       aria-haspopup="dialog"
-      [class]="'btn-utility ' + (current.sound !== 'off' ? 'text-on-surface' : '')"
+      [class]="'btn-utility ' + (ambient.sounding() ? 'text-on-surface' : '')"
     >
-      <svg appIcon="volume-2" class="size-4 shrink-0"></svg>
-      <span class="truncate">{{ t.button(t.sounds[current.sound]) }}</span>
+      <svg
+        [appIcon]="current.sound === 'off' ? 'volume-x' : 'volume-2'"
+        class="size-4 shrink-0"
+      ></svg>
+      <span class="truncate"
+        ><span class="max-[359px]:sr-only">{{ t.label }}: </span>{{ t.sounds[current.sound] }}</span
+      >
     </button>
 
-    <app-dialog #menu size="sm">
+    <app-dialog #menu size="sm" (closed)="ambient.stopPreview()">
       <div
         [class]="
           menu.anchored()

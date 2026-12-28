@@ -25,7 +25,7 @@ const DEFAULT_AMBIENT: AmbientSettings = { sound: 'lofi', volume: 60 };
  * Ambient sounds and generative music, synthesised with the Web Audio API (see `synth/`): nothing
  * to download or license, and they work offline. The chosen sound (Lofi until one is chosen, Jose,
  * 2026-12-27) plays while the clock runs: it starts with the session or break, and stops on pause
- * and at the end. Choosing one with the clock stopped plays it at once, to hear it. Sound and volume
+ * and at the end. Choosing one with the clock stopped plays it until the panel closes, to hear it. Sound and volume
  * are remembered; after a reload mid-session the sound waits for the first interaction, because
  * browsers block audio until then.
  */
@@ -46,7 +46,7 @@ export class AmbientService {
 
   readonly settings = this.store.value;
   private readonly running = computed(() => this.focus.session()?.status === 'active');
-  /** A sound chosen with the clock stopped, until the clock next starts or stops. */
+  /** A sound being tried with the clock stopped, until the panel closes or the clock moves. */
   private readonly preview = signal(false);
   /** What should be heard now. */
   private readonly audible = computed<AmbientSound>(() =>
@@ -78,6 +78,14 @@ export class AmbientService {
       this.document.removeEventListener('keydown', onGesture, true);
       this.voice?.stop();
     });
+  }
+
+  /** Whether something is meant to be heard now. */
+  readonly sounding = computed(() => this.audible() !== 'off');
+
+  /** The panel closed: a sound being tried out stops; a session's sound goes on. */
+  stopPreview(): void {
+    this.preview.set(false);
   }
 
   select(sound: AmbientSound): void {

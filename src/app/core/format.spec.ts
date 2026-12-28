@@ -10,11 +10,11 @@ describe('format', () => {
   });
 
   it('formats focused time in whole minutes', () => {
-    expect(formatDuration(0)).toBe('0m');
-    expect(formatDuration(59_000)).toBe('59s');
-    expect(formatDuration(25 * 60_000)).toBe('25m');
-    expect(formatDuration(100 * 60_000)).toBe('1h 40m');
-    expect(formatDuration(125 * 60_000)).toBe('2h 05m');
-    expect(formatDuration(120 * 60_000)).toBe('2h');
+    expect(formatDuration(0)).toBe('0 min');
+    expect(formatDuration(59_000)).toBe('59 s');
+    expect(formatDuration(25 * 60_000)).toBe('25 min');
+    expect(formatDuration(100 * 60_000)).toBe('1 h 40 min');
+    expect(formatDuration(125 * 60_000)).toBe('2 h 05 min');
+    expect(formatDuration(120 * 60_000)).toBe('2 h');
   });
 });

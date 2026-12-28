@@ -87,7 +87,7 @@ export class Dialog {
       const above = target.top - box.height - margin;
       const top =
         above >= margin
-          ? above
+          ? Math.min(above, innerHeight - box.height - margin)
           : Math.min(target.bottom + margin, innerHeight - box.height - margin);
       dialog.style.left = `${left}px`;
       dialog.style.top = `${top}px`;

@@ -21,7 +21,8 @@ import { MAX_THOUGHT_LENGTH, ThoughtsService } from './thoughts.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let t = i18n.t().thoughts;
-    <app-dialog #quick size="md" (closed)="draft.set('')">
+    <!-- Closing keeps what was typed: only saving or cancelling clears it. -->
+    <app-dialog #quick size="md">
       <form (submit)="save($event)" class="flex flex-col gap-4">
         <div class="flex items-start justify-between gap-4">
           <div>
@@ -59,7 +60,7 @@ import { MAX_THOUGHT_LENGTH, ThoughtsService } from './thoughts.service';
           <span class="hidden mouse:inline" aria-hidden="true">{{ t.shortcut(shortcutKeys) }}</span>
         </div>
         <div class="flex justify-end gap-2 border-t border-border pt-4">
-          <button type="button" (click)="quick.close()" class="btn-secondary">
+          <button type="button" (click)="cancel()" class="btn-secondary">
             {{ i18n.t().common.cancel }}
           </button>
           <button type="submit" [disabled]="!draft().trim()" class="btn-primary">
@@ -69,8 +70,10 @@ import { MAX_THOUGHT_LENGTH, ThoughtsService } from './thoughts.service';
       </form>
     </app-dialog>
 
-    <app-dialog #list size="lg">
-      <div class="flex items-center justify-between gap-4 border-b border-border pb-4">
+    <app-dialog #list size="lg" (closed)="thoughts.removed.set([])">
+      <div
+        class="sticky top-0 z-10 -mx-6 -mt-6 flex items-center justify-between gap-4 border-b border-border bg-background px-6 pb-4 pt-6"
+      >
         <h2 [id]="list.titleId" class="text-headline-md">{{ t.title }}</h2>
         <button
           type="button"
@@ -128,19 +131,37 @@ import { MAX_THOUGHT_LENGTH, ThoughtsService } from './thoughts.service';
         </ul>
       }
 
-      <div class="mt-2 flex items-center justify-between gap-4 border-t border-border pt-4">
-        <button
-          type="button"
-          (click)="thoughts.clearDone()"
-          [disabled]="!thoughts.hasDone()"
-          class="btn-quiet -ml-3 disabled:opacity-40"
-        >
-          {{ t.clearCompleted }}
-        </button>
-        <button type="button" (click)="newThought()" class="btn-secondary">
-          <svg appIcon="plus" class="size-4"></svg>
-          {{ t.newThought }}
-        </button>
+      <!-- Always at hand, however long the list is. -->
+      <div
+        class="sticky bottom-0 z-10 -mx-6 -mb-[max(1.5rem,env(safe-area-inset-bottom))] border-t border-border bg-background px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4 md:-mb-6 md:pb-6"
+      >
+        <div role="status">
+          @if (thoughts.removed().length; as count) {
+            <p
+              class="-mt-2 mb-2 flex items-center justify-between gap-4 text-body-md text-secondary"
+            >
+              {{ t.removed(count) }}
+              <button
+                type="button"
+                (click)="thoughts.undo()"
+                class="btn-quiet -mr-3 text-on-surface"
+              >
+                {{ t.undo }}
+              </button>
+            </p>
+          }
+        </div>
+        <div class="flex items-center justify-end gap-2">
+          @if (thoughts.hasDone()) {
+            <button type="button" (click)="thoughts.clearDone()" class="btn-quiet -ml-3 mr-auto">
+              {{ t.clearCompleted }}
+            </button>
+          }
+          <button type="button" (click)="newThought()" class="btn-secondary shrink-0 max-md:px-4">
+            <svg appIcon="plus" class="size-4 max-[359px]:hidden"></svg>
+            {{ t.newThought }}
+          </button>
+        </div>
       </div>
     </app-dialog>
   `,
@@ -157,6 +178,15 @@ export class ThoughtDialogs {
   private readonly timeFormat = computed(
     () => new Intl.DateTimeFormat(this.i18n.locale(), { hour: 'numeric', minute: '2-digit' }),
   );
+  private readonly dateFormat = computed(
+    () =>
+      new Intl.DateTimeFormat(this.i18n.locale(), {
+        day: 'numeric',
+        month: 'short',
+        hour: 'numeric',
+        minute: '2-digit',
+      }),
+  );
 
   openQuick(): void {
     this.quick().open();
@@ -167,13 +197,22 @@ export class ThoughtDialogs {
     this.list().open();
   }
 
+  /** The time for today's thoughts; the date too for older ones. */
   protected time(at: number): string {
-    return this.timeFormat().format(at);
+    const today = new Date(at).toDateString() === new Date().toDateString();
+    return (today ? this.timeFormat() : this.dateFormat()).format(at);
+  }
+
+  protected cancel(): void {
+    this.draft.set('');
+    this.quick().close();
   }
 
   protected save(event: Event): void {
     event.preventDefault();
-    if (this.thoughts.add(this.draft())) this.quick().close();
+    if (!this.thoughts.add(this.draft())) return;
+    this.draft.set('');
+    this.quick().close();
   }
 
   protected onKeydown(event: KeyboardEvent): void {

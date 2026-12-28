@@ -106,256 +106,290 @@ type View = 'setup' | 'running' | 'focusDone' | 'breakDone';
     }
 
     <section
-      class="flex flex-1 flex-col items-center justify-center px-gutter py-4 md:px-8 md:py-12"
+      class="flex flex-1 flex-col items-center justify-center px-gutter py-4 md:px-8 md:py-12 low:py-1 flat:!py-2"
     >
-      <div class="flex w-full max-w-xl flex-col items-center text-center">
+      <div [class]="layoutClass()">
         @switch (view()) {
           @case ('setup') {
-            <h1 class="sr-only">{{ t.nav.focus }}</h1>
-            @if (!immersive) {
-              <div class="w-full md:w-auto">
-                <app-segmented
-                  [options]="modeOptions()"
-                  [value]="focus.mode()"
-                  (valueChange)="focus.setMode($event)"
-                  [label]="f.modeLabel"
-                  [fill]="true"
-                />
-              </div>
-            }
-            <label class="mt-5 block w-full max-w-md">
-              <span class="sr-only">{{ f.intentionLabel }}</span>
-              <input
-                type="text"
-                [value]="focus.intention()"
-                (input)="setIntention($event)"
-                (keydown.enter)="focus.start()"
-                [maxLength]="maxIntention"
-                [placeholder]="f.intentionPlaceholder"
-                enterkeyhint="go"
-                class="field text-center"
-              />
-            </label>
-            <p [class]="timerClass()" class="mt-8 select-none tabular-nums" data-opening-clock>
-              {{ focus.clock() }}
-            </p>
-            @if (focus.mode() === 'timer') {
+            <div class="flex w-full grow-[2] basis-0 flex-col items-center justify-end">
+              <h1 class="sr-only">{{ t.nav.focus }}</h1>
               @if (!immersive) {
-                <div class="mt-6 w-full md:w-auto">
+                <div class="w-full md:w-auto">
                   <app-segmented
-                    variant="chips"
-                    [options]="durationOptions"
-                    [value]="focus.minutes()"
-                    (valueChange)="focus.setMinutes($event)"
-                    [label]="f.durationLabel"
+                    [options]="modeOptions()"
+                    [value]="focus.mode()"
+                    (valueChange)="focus.setMode($event)"
+                    [label]="f.modeLabel"
                     [fill]="true"
                   />
                 </div>
               }
-            } @else {
-              <p class="mt-4 text-body-md text-secondary">
-                {{ focus.mode() === 'quick' ? f.quickHint : f.flowHint }}
-              </p>
-            }
-            <button
-              type="button"
-              (click)="focus.start()"
-              class="btn-primary mt-8 min-h-[52px] w-full px-10 md:w-auto"
+              <label class="mt-5 block w-full max-w-md">
+                <span class="sr-only">{{ f.intentionLabel }}</span>
+                <input
+                  type="text"
+                  [value]="focus.intention()"
+                  (input)="setIntention($event)"
+                  (keydown.enter)="focus.start()"
+                  [maxLength]="maxIntention"
+                  [placeholder]="f.intentionPlaceholder"
+                  enterkeyhint="go"
+                  class="field text-center"
+                />
+              </label>
+            </div>
+            <p
+              [class]="timerClass()"
+              class="mt-8 select-none tabular-nums low:mt-4 flat:!mt-3"
+              data-opening-clock
             >
-              <svg appIcon="play" class="size-4"></svg>{{ f.start }}
-            </button>
-            @if (!immersive) {
-              <div class="mt-8 flex max-w-full justify-center gap-x-1 md:gap-x-2">
-                <ng-container [ngTemplateOutlet]="utilities" />
-              </div>
-            }
+              {{ focus.clock() }}
+            </p>
+            <div [class]="belowClass()">
+              @if (focus.mode() === 'timer') {
+                @if (!immersive) {
+                  <div class="mt-6 w-full md:w-auto flat:!mt-0">
+                    <app-segmented
+                      variant="chips"
+                      [options]="durationOptions"
+                      [value]="focus.minutes()"
+                      (valueChange)="focus.setMinutes($event)"
+                      [label]="f.durationLabel"
+                      [fill]="true"
+                    />
+                  </div>
+                }
+              } @else {
+                <p class="mt-4 text-body-md text-secondary flat:!mt-0">
+                  {{ focus.mode() === 'quick' ? f.quickHint : f.flowHint }}
+                </p>
+              }
+              <button
+                type="button"
+                (click)="focus.start()"
+                class="btn-primary mt-6 min-h-[52px] w-full px-10 md:mt-8 md:w-auto flat:!mt-4"
+              >
+                <svg appIcon="play" class="size-4"></svg>{{ f.start }}
+              </button>
+              @if (!immersive) {
+                <div
+                  class="mt-6 flex max-w-full justify-center gap-x-1 md:mt-8 md:gap-x-2 flat:!mt-3"
+                >
+                  <ng-container [ngTemplateOutlet]="utilities" />
+                </div>
+              }
+            </div>
           }
 
           @case ('running') {
             @if (session; as s) {
-              @if (s.awayFrom !== null) {
-                <div role="status" class="card mb-8 w-full max-w-md p-4 text-left">
-                  <p class="text-label-lg">{{ f.awayTitle(awayFor()) }}</p>
-                  <p class="mt-1 text-body-sm text-secondary">{{ f.awayBody }}</p>
-                  <div class="mt-3 flex flex-wrap gap-2">
-                    <button type="button" (click)="focus.keepAwayTime()" class="btn-secondary">
-                      {{ f.keepTime }}
-                    </button>
-                    <button type="button" (click)="focus.removeAwayTime()" class="btn-quiet">
-                      {{ f.removeTime }}
-                    </button>
+              <div class="flex w-full grow-[2] basis-0 flex-col items-center justify-end">
+                @if (s.awayFrom !== null) {
+                  <div role="status" class="card mb-8 w-full max-w-md p-4 text-left flat:mb-3">
+                    <p class="text-label-lg">{{ f.awayTitle(awayFor()) }}</p>
+                    <p class="mt-1 text-body-sm text-secondary">{{ f.awayBody }}</p>
+                    <div class="mt-3 flex flex-wrap gap-2">
+                      <button type="button" (click)="focus.keepAwayTime()" class="btn-secondary">
+                        {{ f.keepTime }}
+                      </button>
+                      <button type="button" (click)="focus.removeAwayTime()" class="btn-quiet">
+                        {{ f.removeTime }}
+                      </button>
+                    </div>
                   </div>
-                </div>
-              }
-              <p
-                class="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-label-sm text-secondary"
-              >
-                @if (s.status === 'paused') {
-                  <svg appIcon="pause" class="size-3"></svg>
-                } @else {
-                  <span
-                    aria-hidden="true"
-                    [class]="
-                      s.kind === 'break'
-                        ? 'size-2 rounded-full border border-secondary'
-                        : 'size-2 rounded-full bg-on-surface'
-                    "
-                  ></span>
                 }
-                {{ chip() }}
-              </p>
-              @if (s.kind === 'break') {
-                <h1 class="mt-3 text-headline-md">{{ f.breakTitle }}</h1>
-              } @else if (s.intention) {
-                <h1
-                  class="mt-3 max-w-full break-words text-headline-md"
-                  [class.text-secondary]="s.status === 'paused'"
+                <p
+                  class="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-label-sm text-secondary"
                 >
-                  {{ s.intention }}
-                </h1>
-              } @else {
-                <h1 class="sr-only">{{ t.nav.focus }}</h1>
-              }
+                  @if (s.status === 'paused') {
+                    <svg appIcon="pause" class="size-3"></svg>
+                  } @else {
+                    <span
+                      aria-hidden="true"
+                      [class]="
+                        s.kind === 'break'
+                          ? 'size-2 rounded-full border border-secondary'
+                          : 'size-2 rounded-full bg-on-surface'
+                      "
+                    ></span>
+                  }
+                  {{ chip() }}
+                </p>
+                @if (s.kind === 'break') {
+                  <h1 class="mt-3 text-headline-md">{{ f.breakTitle }}</h1>
+                } @else if (s.intention) {
+                  <h1
+                    class="mt-3 max-w-full break-words text-headline-md"
+                    [class.text-secondary]="s.status === 'paused'"
+                  >
+                    {{ s.intention }}
+                  </h1>
+                } @else {
+                  <h1 class="sr-only">{{ t.nav.focus }}</h1>
+                }
+              </div>
               <p
                 role="timer"
                 [class]="timerClass()"
-                class="mt-8 select-none tabular-nums"
+                class="mt-8 select-none tabular-nums low:mt-4 flat:!mt-3"
                 [class.text-secondary]="s.status === 'paused'"
               >
                 {{ focus.clock() }}
               </p>
-              @if (focus.progress(); as progress) {
-                <div
-                  role="progressbar"
-                  [attr.aria-label]="f.progress"
-                  aria-valuemin="0"
-                  aria-valuemax="100"
-                  [attr.aria-valuenow]="round(progress * 100)"
-                  class="mt-6 h-1 w-full max-w-sm overflow-hidden rounded-full bg-border"
-                >
+              <div [class]="belowClass()">
+                @if (focus.progress(); as progress) {
                   <div
-                    class="h-full rounded-full transition-[width] duration-state-change"
-                    [class]="
-                      s.status === 'paused' || s.kind === 'break' ? 'bg-secondary' : 'bg-primary'
-                    "
-                    [style.width.%]="progress * 100"
-                  ></div>
-                </div>
-              }
-              @if (!immersive) {
-                <div class="mt-10 w-full md:w-auto">
-                  <ng-container [ngTemplateOutlet]="controls" />
-                </div>
-                <div class="mt-10 flex max-w-full justify-center gap-x-1 md:gap-x-2">
-                  <ng-container [ngTemplateOutlet]="utilities" />
-                </div>
-              }
+                    role="progressbar"
+                    [attr.aria-label]="f.progress"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    [attr.aria-valuenow]="round(progress * 100)"
+                    class="mt-6 h-1 w-full max-w-sm overflow-hidden rounded-full bg-border"
+                  >
+                    <div
+                      class="h-full rounded-full transition-[width] duration-state-change"
+                      [class]="
+                        s.status === 'paused' || s.kind === 'break' ? 'bg-secondary' : 'bg-primary'
+                      "
+                      [style.width.%]="progress * 100"
+                    ></div>
+                  </div>
+                }
+                @if (!immersive) {
+                  <div class="mt-8 w-full md:mt-10 md:w-auto flat:!mt-6">
+                    <ng-container [ngTemplateOutlet]="controls" />
+                  </div>
+                  <div
+                    class="mt-6 flex max-w-full justify-center gap-x-1 md:mt-10 md:gap-x-2 flat:!mt-3"
+                  >
+                    <ng-container [ngTemplateOutlet]="utilities" />
+                  </div>
+                }
+              </div>
             }
           }
 
           @case ('focusDone') {
             @if (session; as s) {
+              @let popup = focus.finished() === s.id;
               @let quickStarted =
                 s.mode === 'quick' && s.targetMs !== null && s.status === 'completed';
               <span
-                class="flex size-10 items-center justify-center rounded-full border border-border bg-surface"
+                class="flex size-10 items-center justify-center rounded-full border border-border bg-surface flat:hidden"
+                [class.invisible]="popup"
               >
                 <svg appIcon="check" class="size-4"></svg>
               </span>
               @if (s.mode === 'flow' || (s.mode === 'quick' && s.targetMs === null)) {
                 <p class="mt-4 text-label-sm text-secondary">{{ t.modes[s.mode] }}</p>
               }
-              <h1 class="mt-3 text-headline-lg">
+              <h1 class="mt-3 text-headline-lg" [class.invisible]="popup">
                 {{ quickStarted ? f.started : s.status === 'ended' ? f.ended : f.complete }}
               </h1>
-              <p [class]="timerClass()" class="mt-6 select-none tabular-nums">
+              <p [class]="timerClass()" class="mt-6 select-none tabular-nums flat:!mt-2">
                 {{ focus.clock() }}
               </p>
-              @if (quickStarted) {
-                <p class="mt-4 text-body-lg text-secondary">{{ f.keepGoing }}</p>
-                <div class="mt-8 flex flex-wrap justify-center gap-3">
-                  <button
-                    type="button"
-                    (click)="focus.keepGoing()"
-                    class="btn-primary min-h-[52px] px-8"
+              <!-- Behind the "Session complete" popup only the clock stays: its next steps are the same. -->
+              <div class="flex w-full flex-col items-center" [class.invisible]="popup">
+                @if (quickStarted) {
+                  <p class="mt-4 text-body-lg text-secondary">{{ f.keepGoing }}</p>
+                  <div
+                    class="mt-8 flex w-full flex-col justify-center gap-3 md:w-auto md:flex-row flat:!mt-4"
                   >
-                    {{ f.keepFocusing }}
-                  </button>
-                  <button
-                    type="button"
-                    (click)="focus.done()"
-                    class="btn-secondary min-h-[52px] px-6 text-secondary"
-                  >
-                    {{ f.doneForNow }}
-                  </button>
-                </div>
-              } @else {
-                @if (s.intention) {
-                  <p class="mt-4 max-w-full break-words text-body-lg text-secondary">
-                    {{ s.intention }}
-                  </p>
-                }
-                <div class="mt-8 flex flex-col items-center gap-3">
-                  <app-segmented
-                    variant="chips"
-                    [options]="breakOptions"
-                    [value]="focus.breakMinutes()"
-                    (valueChange)="focus.setBreakMinutes($event)"
-                    [label]="f.breakLength"
-                  />
-                  <div class="flex flex-wrap justify-center gap-3">
                     <button
                       type="button"
-                      (click)="focus.startBreak()"
+                      (click)="focus.keepGoing()"
                       class="btn-primary min-h-[52px] px-8"
                     >
-                      {{ f.startBreak }}
+                      {{ f.keepFocusing }}
                     </button>
-                    @if (s.mode === 'timer' && s.status === 'completed') {
+                    <button
+                      type="button"
+                      (click)="focus.done()"
+                      class="btn-secondary min-h-[52px] px-6 text-secondary"
+                    >
+                      {{ f.doneForNow }}
+                    </button>
+                  </div>
+                } @else {
+                  @if (s.intention) {
+                    <p class="mt-4 max-w-full break-words text-body-lg text-secondary">
+                      {{ s.intention }}
+                    </p>
+                  }
+                  <div class="mt-8 flex w-full flex-col items-center gap-3 md:w-auto flat:!mt-3">
+                    <app-segmented
+                      class="w-full md:w-auto"
+                      variant="chips"
+                      [options]="breakOptions"
+                      [value]="focus.breakMinutes()"
+                      (valueChange)="focus.setBreakMinutes($event)"
+                      [label]="f.breakLength"
+                      [fill]="true"
+                    />
+                    <div class="flex w-full flex-col justify-center gap-3 md:w-auto md:flex-row">
                       <button
                         type="button"
-                        (click)="focus.again()"
-                        class="btn-secondary min-h-[52px] px-6"
+                        (click)="focus.startBreak()"
+                        class="btn-primary min-h-[52px] px-8"
                       >
-                        {{ f.keepFocusing }}
+                        {{ f.startBreak }}
                       </button>
-                    }
+                      @if (s.mode === 'timer' && s.status === 'completed') {
+                        <button
+                          type="button"
+                          (click)="focus.again()"
+                          class="btn-secondary min-h-[52px] px-6"
+                        >
+                          {{ f.keepFocusing }}
+                        </button>
+                      }
+                    </div>
+                    <button type="button" (click)="focus.done()" class="btn-quiet">
+                      {{ f.doneForNow }}
+                    </button>
                   </div>
-                  <button type="button" (click)="focus.done()" class="btn-quiet">
-                    {{ f.doneForNow }}
+                }
+                @if (thoughts.openCount() > 0) {
+                  <button
+                    type="button"
+                    (click)="thoughtDialogs().openList()"
+                    class="btn-quiet mt-4"
+                  >
+                    <svg appIcon="inbox" class="size-4"></svg
+                    >{{ f.reviewThoughts(thoughts.openCount()) }}
                   </button>
-                </div>
-              }
-              @if (thoughts.openCount() > 0) {
-                <button type="button" (click)="thoughtDialogs().openList()" class="btn-quiet mt-4">
-                  <svg appIcon="inbox" class="size-4"></svg
-                  >{{ f.reviewThoughts(thoughts.openCount()) }}
-                </button>
-              }
+                }
+              </div>
             }
           }
 
           @case ('breakDone') {
-            <span
-              class="flex size-10 items-center justify-center rounded-full border border-border bg-surface"
+            <div
+              class="flex w-full flex-col items-center"
+              [class.invisible]="focus.finished() === session?.id"
             >
-              <svg appIcon="check" class="size-4"></svg>
-            </span>
-            <p class="mt-4 text-label-sm text-secondary">
-              {{ f.breakComplete }} · {{ duration(focus.elapsedMs()) }}
-            </p>
-            <h1 class="mt-2 text-headline-lg">{{ f.readyToFocus }}</h1>
-            <div class="mt-8 flex flex-wrap justify-center gap-3">
-              <button type="button" (click)="focus.start()" class="btn-primary min-h-[52px] px-8">
-                <svg appIcon="play" class="size-4"></svg>{{ f.start }}
-              </button>
-              <button
-                type="button"
-                (click)="focus.done()"
-                class="btn-secondary min-h-[52px] px-6 text-secondary"
+              <span
+                class="flex size-10 items-center justify-center rounded-full border border-border bg-surface"
               >
-                {{ f.doneForNow }}
-              </button>
+                <svg appIcon="check" class="size-4"></svg>
+              </span>
+              <p class="mt-4 text-label-sm text-secondary">
+                {{ f.breakComplete }} · {{ duration(focus.elapsedMs()) }}
+              </p>
+              <h1 class="mt-2 text-headline-lg">{{ f.readyToFocus }}</h1>
+              <div class="mt-8 flex w-full flex-col justify-center gap-3 md:w-auto md:flex-row">
+                <button type="button" (click)="focus.start()" class="btn-primary min-h-[52px] px-8">
+                  <svg appIcon="play" class="size-4"></svg>{{ f.start }}
+                </button>
+                <button
+                  type="button"
+                  (click)="focus.done()"
+                  class="btn-secondary min-h-[52px] px-6 text-secondary"
+                >
+                  {{ f.doneForNow }}
+                </button>
+              </div>
             </div>
           }
         }
@@ -364,7 +398,7 @@ type View = 'setup' | 'running' | 'focusDone' | 'breakDone';
 
     @if (immersive && view() === 'running') {
       <div
-        class="flex flex-col items-center gap-2 px-gutter pb-[max(1.25rem,env(safe-area-inset-bottom))] md:flex-row md:justify-center md:gap-3 md:pb-6"
+        class="flex flex-col items-center gap-2 px-gutter pb-[max(1.25rem,env(safe-area-inset-bottom))] md:flex-row md:justify-center md:gap-3 md:pb-6 flat:!flex-row flat:!pb-[max(0.75rem,env(safe-area-inset-bottom))]"
       >
         <ng-container [ngTemplateOutlet]="controls" />
         <span aria-hidden="true" class="hidden h-6 w-px bg-border md:block"></span>
@@ -416,10 +450,10 @@ export class FocusPage {
   protected readonly round = Math.round;
 
   protected readonly durationOptions: readonly SegmentOption<TimerMinutes>[] = TIMER_MINUTES.map(
-    (minutes) => ({ value: minutes, label: `${minutes}m` }),
+    (minutes) => ({ value: minutes, label: `${minutes} min` }),
   );
   protected readonly breakOptions: readonly SegmentOption<BreakMinutes>[] = BREAK_MINUTES.map(
-    (minutes) => ({ value: minutes, label: `${minutes}m` }),
+    (minutes) => ({ value: minutes, label: `${minutes} min` }),
   );
   protected readonly modeOptions = computed<readonly SegmentOption<FocusMode>[]>(() => {
     const modes = this.i18n.t().modes;
@@ -435,8 +469,29 @@ export class FocusPage {
 
   protected readonly timerClass = computed(() =>
     this.immersiveMode.active()
-      ? 'text-timer-immersive-mobile md:text-timer-immersive'
-      : 'text-timer-lg-mobile md:text-timer-lg',
+      ? 'text-timer-immersive-mobile md:text-timer-immersive flat:!text-timer-immersive-mobile'
+      : 'text-timer-lg-mobile md:text-timer-lg flat:!text-timer-lg-mobile',
+  );
+
+  /**
+   * Setup and session share one frame, with the clock on the same line in both, so it does not move
+   * when a session starts. On a phone held sideways, the clock is on the left and the actions right.
+   */
+  protected readonly layoutClass = computed(() => {
+    const view = this.view();
+    if (view !== 'setup' && view !== 'running') {
+      return 'flex w-full max-w-xl flex-col items-center text-center';
+    }
+    const frame = 'flex w-full max-w-xl flex-1 flex-col items-center text-center';
+    return this.immersiveMode.active()
+      ? frame
+      : `${frame} flat:grid flat:max-w-3xl flat:justify-items-center flat:grid-cols-2 flat:grid-rows-[auto_auto] flat:content-center flat:gap-x-10`;
+  });
+
+  protected readonly belowClass = computed(() =>
+    this.immersiveMode.active()
+      ? 'flex w-full grow-[3] basis-0 flex-col items-center'
+      : 'flex w-full grow-[3] basis-0 flex-col items-center flat:col-start-2 flat:row-span-2 flat:row-start-1 flat:self-center',
   );
 
   protected readonly chip = computed(() => {

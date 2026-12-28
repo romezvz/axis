@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { ImmersiveService } from './core/immersive.service';
+import { WakeLockService } from './core/wake-lock.service';
 import { OpeningService } from './core/opening.service';
 import { CompletionPopup } from './focus/completion-popup';
 import { FocusSessionService } from './focus/focus-session.service';
@@ -35,6 +36,14 @@ import { SiteHeader } from './ui/site-header';
     </main>
     @if (shell && !focus.session()) {
       <app-site-footer />
+    } @else if (shell) {
+      <!-- The footer's space, so the clock stays where it was when a session starts. -->
+      <div
+        aria-hidden="true"
+        class="hidden shrink-0 pb-[max(8px,env(safe-area-inset-bottom))] low:pb-[env(safe-area-inset-bottom)] md:pb-[max(16px,env(safe-area-inset-bottom))] foot:block"
+      >
+        <div class="h-11"></div>
+      </div>
     }
     <app-completion-popup />
     @if (opening.playing() && !focus.session()) {
@@ -47,4 +56,8 @@ export class App {
   protected readonly focus = inject(FocusSessionService);
   protected readonly immersive = inject(ImmersiveService);
   protected readonly opening = inject(OpeningService);
+
+  constructor() {
+    inject(WakeLockService);
+  }
 }
