@@ -14,15 +14,8 @@
 /ngsw.json
   Cache-Control: no-cache
 
-# Angular bundles carry a content hash in their name, so they never change under it.
-/main-*
-  Cache-Control: public, max-age=31536000, immutable
-/chunk-*
-  Cache-Control: public, max-age=31536000, immutable
-/polyfills-*
-  Cache-Control: public, max-age=31536000, immutable
-/styles-*
-  Cache-Control: public, max-age=31536000, immutable
+# Angular bundles (main-*, chunk-*, styles-*) keep the default, always revalidated. A long cache
+# would also apply to the 404 a browser may get while a deploy is rolling out, and break the app there.
 
 # Fonts keep their file name between versions: one week, then revalidate.
 /fonts/*
