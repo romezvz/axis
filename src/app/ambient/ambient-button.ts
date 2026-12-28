@@ -1,24 +1,12 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { Icon, IconName } from '../core/icon';
+import { Icon } from '../core/icon';
 import { LanguageService } from '../core/language.service';
 import { Dialog } from '../ui/dialog';
 import { AMBIENT_SOUNDS, AmbientService, AmbientSound } from './ambient.service';
 import { SOUND_GROUPS } from './synth';
 
-const SOUND_ICONS: Record<AmbientSound, IconName> = {
-  off: 'volume-x',
-  lofi: 'music',
-  calm: 'sparkles',
-  rain: 'cloud-rain',
-  ocean: 'waves',
-  forest: 'trees',
-  fire: 'flame',
-  white: 'audio-lines',
-  brown: 'activity',
-};
-
-/** "Ambient: Rain" button and its menu: a panel above the button on desktop, a sheet on mobile. */
+/** "Ambient: Rain" button and its sounds, in large type: a panel above the button on desktop, a sheet on mobile. */
 @Component({
   selector: 'app-ambient-button',
   imports: [Dialog, Icon, NgTemplateOutlet],
@@ -44,31 +32,22 @@ const SOUND_ICONS: Record<AmbientSound, IconName> = {
     </button>
 
     <app-dialog #menu size="sm" (closed)="ambient.stopPreview()">
-      <div
-        [class]="
-          menu.anchored()
-            ? ''
-            : 'flex items-center justify-between gap-4 border-b border-border pb-4 mb-2'
-        "
-      >
-        <h2 [id]="menu.titleId" [class]="menu.anchored() ? 'sr-only' : 'text-headline-md'">
-          {{ t.title }}
-        </h2>
-        @if (!menu.anchored()) {
-          <button
-            type="button"
-            (click)="menu.close()"
-            [attr.aria-label]="i18n.t().common.close"
-            class="icon-button -mr-2 border-transparent bg-transparent"
-          >
-            <svg appIcon="x" class="size-4"></svg>
-          </button>
-        }
+      <div class="flex items-center justify-between gap-4">
+        <h2 [id]="menu.titleId" class="text-label-lg">{{ t.title }}</h2>
+        <button
+          type="button"
+          (click)="menu.close()"
+          [attr.aria-label]="i18n.t().common.close"
+          class="icon-button -my-2 -mr-3 border-transparent bg-transparent"
+        >
+          <svg appIcon="x" class="size-4"></svg>
+        </button>
       </div>
+      <!-- As in the row of dials: every sound in grey and only the chosen one in ink, with its dot. -->
       <div
         role="radiogroup"
         [attr.aria-label]="t.title"
-        class="flex flex-col gap-1"
+        class="mt-3 text-left flat:mt-1"
         (keydown)="onKeydown($event)"
       >
         <ng-container *ngTemplateOutlet="option; context: { $implicit: 'off' }" />
@@ -76,33 +55,35 @@ const SOUND_ICONS: Record<AmbientSound, IconName> = {
           <div
             role="group"
             [attr.aria-labelledby]="'ambient-' + group.id"
-            class="flex flex-col gap-1"
+            class="mt-3 flat:mt-0 flat:flex flat:items-center flat:gap-4"
           >
             <p
               [id]="'ambient-' + group.id"
-              class="mt-2 px-3 text-left text-label-sm uppercase tracking-wide text-secondary"
+              class="mb-0.5 text-body-sm text-secondary flat:w-20 flat:shrink-0"
             >
               {{ t.groups[group.id] }}
             </p>
-            @for (sound of group.sounds; track sound) {
-              <ng-container *ngTemplateOutlet="option; context: { $implicit: sound }" />
-            }
+            <div class="flex flex-wrap gap-x-5 max-[359px]:gap-x-4">
+              @for (sound of group.sounds; track sound) {
+                <ng-container *ngTemplateOutlet="option; context: { $implicit: sound }" />
+              }
+            </div>
           </div>
         }
       </div>
-      <label class="mt-2 flex items-center gap-3 border-t border-border px-3 pt-3 pb-1">
-        <svg appIcon="volume-2" class="size-4 shrink-0 text-secondary"></svg>
-        <span class="sr-only">{{ t.volume }}</span>
+      <label class="mt-5 flex items-center gap-4 flat:mt-1">
+        <span class="text-body-sm text-secondary">{{ t.volume }}</span>
         <input
           type="range"
           min="0"
           max="100"
           step="5"
           [value]="current.volume"
+          [style.--value.%]="current.volume"
           (input)="setVolume($event)"
-          class="-my-2 h-11 flex-1 cursor-pointer mouse:my-0 mouse:h-1 accent-[rgb(var(--color-primary))]"
+          class="line-range flex-1"
         />
-        <span class="w-10 text-right text-label-sm text-secondary tabular-nums"
+        <span class="w-9 text-right text-body-sm text-secondary tabular-nums"
           >{{ current.volume }}%</span
         >
       </label>
@@ -119,17 +100,13 @@ const SOUND_ICONS: Record<AmbientSound, IconName> = {
         [attr.autofocus]="selected ? '' : null"
         (click)="ambient.select(sound)"
         [class]="
-          'focus-ring flex min-h-11 w-full items-center gap-3 rounded-sm px-3 text-left text-label-md transition-colors duration-state-change mouse:min-h-10 ' +
+          'focus-ring relative inline-flex min-h-11 items-center rounded-sm text-[21px] max-[359px]:text-[18px] font-medium leading-none tracking-[-0.025em] transition-colors duration-state-change ' +
           (selected
-            ? 'bg-surface-elevated text-on-surface'
-            : 'text-secondary hover:text-on-surface')
+            ? 'text-on-surface after:absolute after:bottom-1 after:left-1/2 after:size-[5px] after:-translate-x-1/2 after:rounded-full after:bg-primary'
+            : 'text-muted hover:text-on-surface')
         "
       >
-        <svg [appIcon]="icons[sound]" class="size-4 shrink-0"></svg>
-        <span class="flex-1">{{ t.sounds[sound] }}</span>
-        @if (selected) {
-          <svg appIcon="check" class="size-4 shrink-0"></svg>
-        }
+        {{ t.sounds[sound] }}
       </button>
     </ng-template>
   `,
@@ -141,7 +118,6 @@ export class AmbientButton {
   protected readonly groups = (Object.keys(SOUND_GROUPS) as (keyof typeof SOUND_GROUPS)[]).map(
     (id) => ({ id, sounds: SOUND_GROUPS[id] }),
   );
-  protected readonly icons = SOUND_ICONS;
 
   /** Template contexts are untyped: every value passed to #option is a sound id. */
   protected asSound(value: unknown): AmbientSound {

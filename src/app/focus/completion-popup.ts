@@ -15,9 +15,9 @@ import { Icon } from '../core/icon';
 import { LanguageService } from '../core/language.service';
 import { FOCUS_PATH } from '../core/navigation';
 import { Dialog } from '../ui/dialog';
-import { SegmentOption, Segmented } from '../ui/segmented';
+import { DialRow } from './dial-row';
+import { breakDials, breakMinutesOf } from './dials';
 import { FocusSessionService } from './focus-session.service';
-import { BREAK_MINUTES, BreakMinutes } from './session';
 
 /**
  * "Session complete" popup, shown on any page (and in immersive mode) the moment a session or a
@@ -26,7 +26,7 @@ import { BREAK_MINUTES, BreakMinutes } from './session';
  */
 @Component({
   selector: 'app-completion-popup',
-  imports: [Dialog, Icon, Segmented],
+  imports: [Dialog, Icon, DialRow],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'contents' },
   template: `
@@ -36,18 +36,13 @@ import { BREAK_MINUTES, BreakMinutes } from './session';
       @if (session(); as s) {
         @let quick = s.kind === 'focus' && s.mode === 'quick';
         <div class="flex flex-col items-center text-center">
-          <span
-            class="flex size-12 items-center justify-center rounded-full bg-primary text-on-primary"
-          >
-            <svg appIcon="check" class="size-5"></svg>
-          </span>
           @if (s.kind === 'break') {
-            <p class="mt-4 text-label-sm text-secondary">
+            <p class="text-label-sm text-secondary">
               {{ f.breakComplete }} · {{ duration(focus.elapsedMs()) }}
             </p>
             <h2 [id]="dialog.titleId" class="mt-1 text-headline-lg">{{ f.readyToFocus }}</h2>
           } @else {
-            <h2 [id]="dialog.titleId" class="mt-4 text-headline-lg">
+            <h2 [id]="dialog.titleId" class="text-headline-lg">
               {{ quick ? f.started : f.complete }}
             </h2>
             <p class="mt-2 max-w-full break-words text-body-md text-secondary">
@@ -59,7 +54,9 @@ import { BREAK_MINUTES, BreakMinutes } from './session';
             </p>
           }
 
-          <div class="mt-6 flex w-full flex-col gap-2">
+          <div
+            class="mt-6 flex w-full flex-col gap-2 flat:!mt-3 flat:flex-row flat:flex-wrap flat:[&>*:last-child]:basis-full flat:[&>button]:flex-1"
+          >
             @if (s.kind === 'break') {
               <button type="button" autofocus (click)="act(focus.start)" class="btn-primary">
                 <svg appIcon="play" class="size-4"></svg>{{ f.start }}
@@ -69,21 +66,20 @@ import { BREAK_MINUTES, BreakMinutes } from './session';
                 {{ f.keepFocusing }}
               </button>
             } @else {
-              <app-segmented
-                class="mb-1"
-                variant="chips"
+              <app-dial-row
+                class="basis-full mb-4 [--dial:clamp(76px,24vw,92px)] flat:!mb-1 flat:![--dial:72px]"
+                [compact]="true"
                 [options]="breakOptions"
-                [value]="focus.breakMinutes()"
-                (valueChange)="focus.setBreakMinutes($event)"
+                [value]="'break-' + focus.breakMinutes()"
+                (picked)="pick($event)"
                 [label]="f.breakLength"
-                [fill]="true"
               />
               <button type="button" autofocus (click)="startBreak()" class="btn-primary">
-                {{ f.startBreak }}
+                {{ f.startBreak(focus.breakMinutes()) }}
               </button>
               @if (s.mode === 'timer') {
                 <button type="button" (click)="act(focus.again)" class="btn-secondary">
-                  {{ f.keepFocusing }}
+                  {{ f.again }}
                 </button>
               }
             }
@@ -103,9 +99,7 @@ export class CompletionPopup {
   protected readonly i18n = inject(LanguageService);
   protected readonly focus = inject(FocusSessionService);
   protected readonly duration = formatDuration;
-  protected readonly breakOptions: readonly SegmentOption<BreakMinutes>[] = BREAK_MINUTES.map(
-    (minutes) => ({ value: minutes, label: `${minutes} min` }),
-  );
+  protected readonly breakOptions = breakDials();
 
   /** The finished session while it is still the current one and not yet acted on. */
   protected readonly session = computed(() => {
@@ -135,6 +129,11 @@ export class CompletionPopup {
     step.call(this.focus);
     this.focus.finished.set(null);
     if (this.router.url !== FOCUS_PATH) void this.router.navigateByUrl(FOCUS_PATH);
+  }
+
+  protected pick(key: string): void {
+    const minutes = breakMinutesOf(key);
+    if (minutes) this.focus.setBreakMinutes(minutes);
   }
 
   protected startBreak(): void {

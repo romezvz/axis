@@ -92,11 +92,6 @@
     @apply rounded-lg border border-border bg-surface;
   }
 
-  /* 16 px on touch screens: below that, iPhone zooms the page in when typing. */
-  .field {
-    @apply w-full rounded border border-border bg-surface px-4 py-3 text-body-lg text-on-surface placeholder:text-secondary transition-colors duration-state-change ease-state-change focus:border-border-strong focus:outline-none focus:ring-2 focus:ring-primary mouse:text-body-md;
-  }
-
   /* <dialog> (ui/dialog.ts): bottom sheet on mobile, centred modal from 768 px. */
   .app-dialog {
     @apply m-0 mt-auto max-h-[85dvh] w-full max-w-none overflow-y-auto rounded-t-lg border border-border bg-background p-0 text-on-background md:m-auto md:w-[calc(100%-2rem)] md:rounded-lg;
@@ -105,7 +100,7 @@
     background: rgb(0 0 0 / 0.4);
   }
   .app-dialog.anchored {
-    @apply m-0 rounded-lg;
+    @apply m-0 rounded-lg shadow-[0_16px_48px_rgb(0_0_0/0.14)];
   }
   .app-dialog.anchored::backdrop {
     background: transparent;
@@ -145,6 +140,11 @@
     }
   }
 
+  /* The forms plugin draws a white tick, unseen on the light circle of the dark theme. */
+  .dark [type='checkbox']:checked:not(.switch) {
+    background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='%230b0e13' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+  }
+
   /* On/off switch: <input type="checkbox" role="switch" class="switch">. */
   .switch {
     @apply focus-ring relative h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full border-0 bg-border-strong transition-colors duration-state-change ease-state-change checked:bg-primary;
@@ -168,6 +168,34 @@
     box-shadow: none;
   }
 
+  /* Slider drawn like the dials: a line with its dot. The page sets --value. */
+  .line-range {
+    @apply h-11 cursor-pointer appearance-none rounded-sm bg-transparent focus:outline-none;
+    --line: linear-gradient(
+      90deg,
+      rgb(var(--color-primary)) var(--value),
+      rgb(var(--color-border-strong)) var(--value)
+    );
+  }
+  .line-range::-webkit-slider-runnable-track {
+    height: 2px;
+    background: var(--line);
+  }
+  .line-range::-moz-range-track {
+    height: 2px;
+    background: var(--line);
+  }
+  .line-range::-webkit-slider-thumb {
+    @apply size-3.5 appearance-none rounded-full border-0 bg-primary;
+    margin-top: -6px;
+  }
+  .line-range::-moz-range-thumb {
+    @apply size-3.5 rounded-full border-0 bg-primary;
+  }
+  .line-range:focus-visible {
+    @apply ring-2 ring-primary ring-offset-2 ring-offset-background;
+  }
+
   /* Header controls: no box until hovered, as in PROOF, LORE and ROMEZVZ. */
   .header-button {
     @apply focus-ring inline-flex size-11 shrink-0 items-center justify-center rounded-sm text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface;
@@ -178,19 +206,9 @@
   }
 }
 
-/* Opening of the installed app (ui/opening.ts): the logo and the clock stay above the cover,
-   already in their place. */
-body:has(app-opening) app-site-header app-brand,
-body:has(app-opening) [data-opening-clock] {
+/* Opening of the installed app (ui/opening.ts): the logo stays above the cover, already in its place. */
+body:has(app-opening) app-site-header app-brand {
   position: relative;
   z-index: 70;
   pointer-events: none;
-}
-body:has(app-opening) [data-opening-clock] {
-  animation: opening-clock 600ms 300ms ease-out both;
-}
-@keyframes opening-clock {
-  from {
-    opacity: 0;
-  }
 }

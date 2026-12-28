@@ -11,8 +11,8 @@ import {
 import { OpeningService } from '../core/opening.service';
 
 /**
- * Opening of the installed app: a ring closes around the clock, which is already in its place
- * (styles.css keeps it above the cover), and leaves as the controls appear.
+ * Opening of the installed app: a ring closes around the time of the chosen dial, exactly where that
+ * dial is, and stays as the dial when the cover leaves and the rest appears.
  */
 @Component({
   selector: 'app-opening',
@@ -47,6 +47,9 @@ import { OpeningService } from '../core/opening.service';
         />
         <circle cx="200" cy="6" r="6" fill="currentColor" class="dot" />
       </svg>
+      <span [style.left.px]="r.x" [style.top.px]="r.y" [style.fontSize]="r.font">{{
+        r.clock
+      }}</span>
     }
   `,
   styles: `
@@ -68,7 +71,20 @@ import { OpeningService } from '../core/opening.service';
       position: absolute;
       overflow: visible;
       translate: -50% -50%;
-      animation: grow 500ms 1500ms ease-out both;
+    }
+    span {
+      position: absolute;
+      padding-right: 0.04em;
+      translate: -50% -50%;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      animation: show 600ms 300ms ease-out both;
+    }
+    @keyframes show {
+      from {
+        opacity: 0;
+      }
     }
     .line {
       stroke-dasharray: 100 100;
@@ -77,11 +93,6 @@ import { OpeningService } from '../core/opening.service';
     .dot {
       transform-origin: 200px 200px;
       animation: turn 1250ms 80ms cubic-bezier(0.45, 0, 0.4, 1) both;
-    }
-    @keyframes grow {
-      to {
-        transform: scale(1.12);
-      }
     }
     @keyframes draw {
       from {
@@ -100,7 +111,13 @@ import { OpeningService } from '../core/opening.service';
 })
 export class Opening {
   protected readonly opening = inject(OpeningService);
-  protected readonly ring = signal<{ x: number; y: number; size: number } | null>(null);
+  protected readonly ring = signal<{
+    x: number;
+    y: number;
+    size: number;
+    clock: string;
+    font: string;
+  } | null>(null);
 
   constructor() {
     const document = inject(DOCUMENT);
@@ -109,12 +126,17 @@ export class Opening {
       if (!this.opening.ready()) return;
       afterNextRender(
         () => {
-          const clock = document.querySelector('[data-opening-clock]')?.getBoundingClientRect();
-          if (!clock) return;
+          const dial = document.querySelector('[data-opening-dial] .current');
+          const clock = dial?.querySelector('[data-clock]');
+          if (!dial || !clock) return;
+          const box = dial.getBoundingClientRect();
           this.ring.set({
-            x: clock.left + clock.width / 2,
-            y: clock.top + clock.height / 2,
-            size: Math.max(240, clock.width * 1.6),
+            x: box.left + box.width / 2,
+            y: box.top + box.height / 2,
+            // The dial's circle is 360 of its 376 units; this one, 388 of 400.
+            size: (box.width * (360 / 376)) / (388 / 400),
+            clock: clock.textContent ?? '',
+            font: getComputedStyle(clock).fontSize,
           });
         },
         { injector },

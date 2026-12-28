@@ -37,19 +37,6 @@ module.exports = {
         sans: ['Inter', 'system-ui', 'sans-serif'],
       },
       fontSize: {
-        'timer-immersive': [
-          '160px',
-          { lineHeight: '160px', letterSpacing: '-6px', fontWeight: '400' },
-        ],
-        'timer-immersive-mobile': [
-          '88px',
-          { lineHeight: '92px', letterSpacing: '-3px', fontWeight: '400' },
-        ],
-        'timer-lg': ['116px', { lineHeight: '116px', letterSpacing: '-4px', fontWeight: '400' }],
-        'timer-lg-mobile': [
-          '64px',
-          { lineHeight: '68px', letterSpacing: '-2px', fontWeight: '400' },
-        ],
         'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '500' }],
         'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
         'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '400' }],

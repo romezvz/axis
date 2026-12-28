@@ -10,11 +10,10 @@ import {
 import { formatClock, minutesToMs } from '../core/format';
 import { Icon } from '../core/icon';
 import { LanguageService } from '../core/language.service';
-
-type Style = 'line' | 'ticks' | 'arc' | 'blocks';
+import { Dial, DialStyle } from '../ui/dial';
 
 /** Lengths AXIS offers, each with its own drawing. The task of each one comes from the texts. */
-const DIALS: readonly { minutes: number; style: Style }[] = [
+const DIALS: readonly { minutes: number; style: DialStyle }[] = [
   { minutes: 25, style: 'line' },
   { minutes: 15, style: 'ticks' },
   { minutes: 45, style: 'arc' },
@@ -29,51 +28,10 @@ const ERASE = 20;
 const HOLD = 3200;
 const MOVE = 1000;
 
-const RADIUS = 180;
-const point = (radius: number, minute: number) => {
-  const angle = (minute * Math.PI) / 30;
-  const x = 200 + radius * Math.sin(angle);
-  const y = 200 - radius * Math.cos(angle);
-  return `${x.toFixed(2)} ${y.toFixed(2)}`;
-};
-const arc = (from: number, to: number) =>
-  `M${point(RADIUS, from)}A${RADIUS} ${RADIUS} 0 ${to - from > 30 ? 1 : 0} 1 ${point(RADIUS, to)}`;
-const tick = (minute: number, length: number) =>
-  `M${point(RADIUS, minute)}L${point(RADIUS - length, minute)}`;
 const range = (length: number) => Array.from({ length }, (_, i) => i);
-
-/** Every dial is an hour: its minutes are drawn over it, clockwise from twelve. */
-function draw(minutes: number, style: Style) {
-  const [x, y] = point(RADIUS, minutes).split(' ');
-  const dot = style === 'line' ? { x, y } : null;
-  const circle = arc(0, 30) + arc(30, 60);
-  const quarters = [15, 30, 45].map((minute) => tick(minute, 10)).join('');
-  switch (style) {
-    case 'line':
-      return { track: circle + quarters, lit: arc(0, minutes), width: 2, dot };
-    case 'arc':
-      return { track: circle, lit: arc(0, minutes), width: 3.5, dot };
-    case 'ticks': {
-      const ticks = (list: number[]) => list.map((m) => tick(m, m % 15 ? 9 : 13)).join('');
-      const all = range(60);
-      return { track: ticks(all.slice(minutes)), lit: ticks(all.slice(0, minutes)), width: 2, dot };
-    }
-    case 'blocks': {
-      const blocks = range(12).map((i) => arc(i * 5 + 0.35, i * 5 + 4.65));
-      const count = minutes / 5;
-      return {
-        track: blocks.slice(count).join(''),
-        lit: blocks.slice(0, count).join(''),
-        width: 3.5,
-        dot,
-      };
-    }
-  }
-}
-
-const DRAWN = DIALS.map(({ minutes, style }) => ({
-  clock: formatClock(minutesToMs(minutes), true),
-  ...draw(minutes, style),
+const DRAWN = DIALS.map((dial) => ({
+  ...dial,
+  clock: formatClock(minutesToMs(dial.minutes), true),
 }));
 const dialAt = (index: number) => ((index % DIALS.length) + DIALS.length) % DIALS.length;
 
@@ -88,7 +46,7 @@ const dialAt = (index: number) => ((index % DIALS.length) + DIALS.length) % DIAL
  */
 @Component({
   selector: 'app-task-row',
-  imports: [Icon],
+  imports: [Icon, Dial],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block w-full' },
   template: `
@@ -104,14 +62,12 @@ const dialAt = (index: number) => ((index % DIALS.length) + DIALS.length) % DIAL
       <div class="track" aria-hidden="true" [style.--at]="at()">
         @for (dial of dials(); track dial.index) {
           <div class="dial" [class.current]="dial.index === at()" [style.--index]="dial.index">
-            <svg viewBox="12 12 376 376" fill="none" class="absolute inset-0 size-full">
-              <path class="stroke-border-strong" stroke-width="1.2" [attr.d]="dial.track" />
-              <path class="lit" [attr.stroke-width]="dial.width" [attr.d]="dial.lit" />
-              @if (dial.dot; as dot) {
-                <circle class="dot" [attr.cx]="dot.x" [attr.cy]="dot.y" r="5" />
-              }
-            </svg>
-            <span class="clock" data-clock>{{ dial.clock }}</span>
+            <app-dial
+              [minutes]="dial.minutes"
+              [look]="dial.style"
+              [clock]="dial.clock"
+              [tone]="dial.index === at() ? 'on' : 'off'"
+            />
           </div>
         }
       </div>
@@ -185,6 +141,7 @@ const dialAt = (index: number) => ((index % DIALS.length) + DIALS.length) % DIAL
       height: var(--dial);
     }
     .track {
+      --fade-tone: 1000ms;
       left: calc(50% - var(--dial) / 2);
       transform: translateX(calc(var(--at) * -1 * var(--pitch)));
       transition: transform 1000ms cubic-bezier(0.65, 0, 0.35, 1);
@@ -192,37 +149,6 @@ const dialAt = (index: number) => ((index % DIALS.length) + DIALS.length) % DIAL
     .dial {
       left: 0;
       transform: translateX(calc(var(--index) * var(--pitch)));
-    }
-    .clock {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding-right: 0.04em;
-      font-size: calc(var(--dial) * 0.26);
-      line-height: 1;
-      letter-spacing: -0.04em;
-      font-variant-numeric: tabular-nums;
-      color: rgb(var(--color-muted) / 0.75);
-      transition: color 1000ms;
-    }
-    .lit {
-      stroke: rgb(var(--color-border-strong));
-      transition: stroke 1000ms;
-    }
-    .dot {
-      fill: rgb(var(--color-border-strong));
-      transition: fill 1000ms;
-    }
-    .current .clock {
-      color: rgb(var(--color-primary));
-    }
-    .current .lit {
-      stroke: rgb(var(--color-primary));
-    }
-    .current .dot {
-      fill: rgb(var(--color-primary));
     }
     .toggle {
       width: var(--dial);

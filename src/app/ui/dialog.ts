@@ -25,14 +25,12 @@ let nextId = 0;
     <dialog
       #dialog
       class="app-dialog"
-      [class]="anchored() ? 'anchored md:max-w-[16rem]' : sizes[size()]"
+      [class]="anchored() ? 'anchored md:max-w-[25rem]' : sizes[size()]"
       [attr.aria-labelledby]="titleId"
       (close)="onClose()"
       (click)="onClick($event)"
     >
-      <div
-        [class]="anchored() ? 'p-1' : 'p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:pb-6'"
-      >
+      <div class="p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:pb-6 flat:!py-4">
         <ng-content />
       </div>
     </dialog>

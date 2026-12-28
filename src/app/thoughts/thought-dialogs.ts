@@ -21,24 +21,22 @@ import { MAX_THOUGHT_LENGTH, ThoughtsService } from './thoughts.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let t = i18n.t().thoughts;
-    <!-- Closing keeps what was typed: only saving or cancelling clears it. -->
+    <!-- Closing keeps what was typed: only saving clears it. -->
     <app-dialog #quick size="md">
-      <form (submit)="save($event)" class="flex flex-col gap-4">
-        <div class="flex items-start justify-between gap-4">
-          <div>
-            <h2 [id]="quick.titleId" class="text-headline-md">{{ t.quick }}</h2>
-            <p class="mt-1 text-body-sm text-secondary">{{ t.hint }}</p>
-          </div>
+      <form (submit)="save($event)">
+        <div class="flex items-center justify-between gap-4">
+          <h2 [id]="quick.titleId" class="text-label-lg">{{ t.quick }}</h2>
           <button
             type="button"
             (click)="quick.close()"
             [attr.aria-label]="i18n.t().common.close"
-            class="icon-button -mr-2 -mt-2 border-transparent bg-transparent"
+            class="icon-button -my-2 -mr-3 border-transparent bg-transparent"
           >
             <svg appIcon="x" class="size-4"></svg>
           </button>
         </div>
-        <label class="block">
+        <!-- Written like the task: large and with no box. -->
+        <label class="mt-5 block flat:mt-2">
           <span class="sr-only">{{ t.label }}</span>
           <textarea
             #input
@@ -49,21 +47,20 @@ import { MAX_THOUGHT_LENGTH, ThoughtsService } from './thoughts.service';
             [value]="draft()"
             (input)="draft.set(input.value)"
             (keydown)="onKeydown($event)"
-            class="field resize-none"
+            [class]="draft().length > 90 ? 'text-[18px]' : 'text-[26px]'"
+            class="block w-full resize-none border-0 bg-transparent p-0 font-medium leading-[1.2] tracking-[-0.03em] outline-none placeholder:text-muted placeholder:opacity-100 focus:ring-0"
           ></textarea>
         </label>
-        <div class="flex items-center justify-between gap-4 text-label-sm text-secondary">
-          <button type="button" (click)="openList()" class="btn-quiet -ml-3">
-            <svg appIcon="inbox" class="size-4"></svg>
+        <div class="mt-4 flex items-center justify-between gap-3">
+          <button type="button" (click)="openList()" class="btn-quiet -ml-3 text-left">
             {{ t.captured(thoughts.openCount()) }}
           </button>
-          <span class="hidden mouse:inline" aria-hidden="true">{{ t.shortcut(shortcutKeys) }}</span>
-        </div>
-        <div class="flex justify-end gap-2 border-t border-border pt-4">
-          <button type="button" (click)="cancel()" class="btn-secondary">
-            {{ i18n.t().common.cancel }}
-          </button>
-          <button type="submit" [disabled]="!draft().trim()" class="btn-primary">
+          <button
+            type="submit"
+            [disabled]="!draft().trim()"
+            [title]="t.shortcut(shortcutKeys)"
+            class="btn-primary min-h-[52px] shrink-0 px-8"
+          >
             {{ t.save }}
           </button>
         </div>
@@ -72,28 +69,29 @@ import { MAX_THOUGHT_LENGTH, ThoughtsService } from './thoughts.service';
 
     <app-dialog #list size="lg" (closed)="thoughts.removed.set([])">
       <div
-        class="sticky top-0 z-10 -mx-6 -mt-6 flex items-center justify-between gap-4 border-b border-border bg-background px-6 pb-4 pt-6"
+        class="sticky top-0 z-10 -mx-6 -mt-6 flex items-center justify-between gap-4 bg-background px-6 pb-3 pt-6 flat:-mt-4 flat:pt-4"
       >
-        <h2 [id]="list.titleId" class="text-headline-md">{{ t.title }}</h2>
+        <h2 [id]="list.titleId" tabindex="-1" autofocus class="text-headline-lg outline-none">
+          {{ t.title }}
+        </h2>
         <button
           type="button"
           (click)="list.close()"
           [attr.aria-label]="i18n.t().common.close"
-          class="icon-button -mr-2 border-transparent bg-transparent"
+          class="icon-button -my-2 -mr-3 border-transparent bg-transparent"
         >
           <svg appIcon="x" class="size-4"></svg>
         </button>
       </div>
 
       @if (thoughts.thoughts().length === 0) {
-        <div class="flex flex-col items-center gap-3 py-10 text-center">
-          <span
-            class="flex size-10 items-center justify-center rounded-full border border-border bg-surface text-secondary"
+        <div class="pb-10 pt-6 flat:pb-1 flat:pt-0">
+          <p
+            class="text-balance text-[26px] font-medium leading-[1.2] tracking-[-0.03em] text-muted"
           >
-            <svg appIcon="inbox" class="size-4"></svg>
-          </span>
-          <p class="text-headline-md">{{ t.emptyTitle }}</p>
-          <p class="max-w-xs text-body-sm text-secondary">{{ t.emptyBody }}</p>
+            {{ t.emptyTitle }}
+          </p>
+          <p class="mt-3 max-w-sm text-body-lg text-secondary">{{ t.emptyBody }}</p>
         </div>
       } @else {
         <ul class="divide-y divide-border">
@@ -104,11 +102,11 @@ import { MAX_THOUGHT_LENGTH, ThoughtsService } from './thoughts.service';
                   type="checkbox"
                   [checked]="thought.done"
                   (change)="thoughts.toggle(thought.id)"
-                  class="focus-ring mt-0.5 size-5 shrink-0 cursor-pointer rounded-full border-border-strong bg-background text-primary"
+                  class="focus-ring mt-0.5 size-[22px] shrink-0 cursor-pointer rounded-full border-border-strong bg-background text-primary"
                 />
                 <span class="min-w-0 flex-1">
                   <span
-                    class="block break-words text-body-md"
+                    class="block break-words text-body-lg"
                     [class.line-through]="thought.done"
                     [class.text-secondary]="thought.done"
                     >{{ thought.text }}</span
@@ -133,7 +131,7 @@ import { MAX_THOUGHT_LENGTH, ThoughtsService } from './thoughts.service';
 
       <!-- Always at hand, however long the list is. -->
       <div
-        class="sticky bottom-0 z-10 -mx-6 -mb-[max(1.5rem,env(safe-area-inset-bottom))] border-t border-border bg-background px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4 md:-mb-6 md:pb-6"
+        class="sticky bottom-0 z-10 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-8 before:bg-gradient-to-t before:from-background before:to-transparent before:content-[''] -mx-6 -mb-[max(1.5rem,env(safe-area-inset-bottom))] bg-background px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4 md:-mb-6 md:pb-6"
       >
         <div role="status">
           @if (thoughts.removed().length; as count) {
@@ -153,11 +151,19 @@ import { MAX_THOUGHT_LENGTH, ThoughtsService } from './thoughts.service';
         </div>
         <div class="flex items-center justify-end gap-2">
           @if (thoughts.hasDone()) {
-            <button type="button" (click)="thoughts.clearDone()" class="btn-quiet -ml-3 mr-auto">
+            <button
+              type="button"
+              (click)="thoughts.clearDone()"
+              class="btn-quiet -ml-3 mr-auto text-left"
+            >
               {{ t.clearCompleted }}
             </button>
           }
-          <button type="button" (click)="newThought()" class="btn-secondary shrink-0 max-md:px-4">
+          <button
+            type="button"
+            (click)="newThought()"
+            class="btn-primary min-h-[52px] shrink-0 px-6"
+          >
             <svg appIcon="plus" class="size-4 max-[359px]:hidden"></svg>
             {{ t.newThought }}
           </button>
@@ -201,11 +207,6 @@ export class ThoughtDialogs {
   protected time(at: number): string {
     const today = new Date(at).toDateString() === new Date().toDateString();
     return (today ? this.timeFormat() : this.dateFormat()).format(at);
-  }
-
-  protected cancel(): void {
-    this.draft.set('');
-    this.quick().close();
   }
 
   protected save(event: Event): void {

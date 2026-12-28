@@ -103,19 +103,37 @@ function defaultChrome() {
 
   // 3. Timer session: start, pause, resume, complete, break
   await go('/focus');
-  await clickText('[role="radio"]', /^\s*Timer\s*$/);
-  await sleep(200);
-  await clickText('[role="radio"]', /^\s*15 min\s*$/);
-  await sleep(200);
-  check('Timer at 15 min shows 15:00', (await text('section p.tabular-nums')) === '15:00');
-  await page.type('input[enterkeyhint="go"]', 'Write the report');
+  const shown = () => text('app-focus-page .current [data-clock]');
+  const pick = (key) => page.$eval(`app-focus-page section [data-dial="${key}"]`, (b) => b.click());
+  const swipe = async (from, to) => {
+    await page.mouse.move(from, 400);
+    await page.mouse.down();
+    await page.mouse.move(to, 400, { steps: 5 });
+    await page.mouse.up();
+    await sleep(700);
+    return shown();
+  };
+  const swiped = [await shown(), await swipe(300, 150), await swipe(300, 150), await swipe(300, 150), await swipe(100, 110)];
+  check('swiping the row changes the time, up to Flow', swiped.join() === '25:00,45:00,00:00,00:00,00:00', swiped.join());
+  await page.focus('app-focus-page .current');
+  const keyed = [];
+  for (const key of ['Home', 'ArrowRight']) {
+    await page.keyboard.press(key);
+    await sleep(100);
+    keyed.push(await page.evaluate(() => document.activeElement.getAttribute('aria-label') + ' ' + document.activeElement.getAttribute('aria-checked')));
+  }
+  check('arrow keys choose a dial and keep the focus on it', keyed.join() === 'Quick Start, 5 min true,15 min true', keyed.join());
+  check('15 min shows 15:00', (await shown()) === '15:00');
+  await page.type('textarea[enterkeyhint="go"]', 'Write the report');
   await page.keyboard.press('Enter');
   await sleep(600);
+  check('while it runs only its dial stays', await page.$$eval('app-focus-page section [data-dial]', (all) => all.filter((d) => getComputedStyle(d).opacity === '1').length === 1 && !!all[0].closest('[inert]')));
   check('Enter in the intention starts', (await page.$('[role="timer"]')) !== null && (await text('h1')) === 'Write the report');
   await shift(60_000);
   check('countdown follows real time (≈14:00)', /^14:0\d$|^13:5\d$/.test(await timer()), await timer());
   check('progress bar', Number(await page.$eval('[role="progressbar"]', (p) => p.getAttribute('aria-valuenow'))) >= 6);
   check('tab title shows the clock', /\d\d:\d\d/.test(await page.title()), await page.title());
+  check('it tells when it ends', /^Ends at \d{1,2}:\d\d [AP]M$/.test(await text('[data-hint]')), await text('[data-hint]'));
   await clickText('button', /Pause/);
   await sleep(300);
   const pausedAt = await timer();
@@ -134,9 +152,11 @@ function defaultChrome() {
     await page.keyboard.press('Escape');
     await sleep(300);
   }
-  await clickText('button', /Start a break/);
+  await pick('break-10');
+  await sleep(200);
+  await clickText('button', /Take a 10 min break/);
   await sleep(400);
-  check('break starts', (await text('h1')) === 'Take a moment.');
+  check('break starts', (await text('h1')) === 'Take a moment.' && /^(10:00|09:5\d)$/.test(await timer()));
   await clickText('button', /Skip break/);
   await sleep(400);
   if ((await openDialog()) > 0) {
@@ -147,7 +167,7 @@ function defaultChrome() {
 
   // 4. Quick Start and ending early
   await go('/focus');
-  await clickText('[role="radio"]', /Quick Start/);
+  await pick('quick');
   await clickText('button', /Start focus/);
   check('no footer during a session', (await page.$('app-site-footer')) === null);
   await sleep(500);
@@ -231,7 +251,7 @@ function defaultChrome() {
   await touch.goto(BASE + '/focus', { waitUntil: 'networkidle0' });
   const tapText = (src) =>
     touch.evaluate((src) => [...document.querySelectorAll('button')].find((b) => new RegExp(src).test(b.textContent.trim()) && b.offsetParent).click(), src);
-  const top = () => touch.$eval('section p.tabular-nums', (e) => Math.round(e.getBoundingClientRect().top));
+  const top = () => touch.$eval('app-focus-page .current', (e) => Math.round(e.getBoundingClientRect().top));
   const awake = () => touch.evaluate(() => window.__awake);
   const offScreen = async (src) => {
     const out = [];
@@ -360,7 +380,7 @@ function defaultChrome() {
   await sleep(200);
   check('theme changes at once', (await isDark()) !== was);
   await language(/Español/);
-  await clickText('[role="radio"]', /^\s*Flujo\s*$/);
+  await pick('flow');
   await sleep(200);
   await page.reload({ waitUntil: 'networkidle0' });
   await sleep(300);
@@ -573,6 +593,13 @@ function defaultChrome() {
   check('installed: the opening plays for two seconds', lasted > 1900 && lasted < 2400, `${lasted} ms`);
   await opened.goto(opened.url(), { waitUntil: 'domcontentloaded' });
   await opened.waitForSelector('app-opening.run');
+  await opened.waitForSelector('app-opening span');
+  const same = await opened.evaluate(() => {
+    const [cover, dial] = ['app-opening span', 'app-focus-page .current [data-clock]'].map((s) => document.querySelector(s));
+    const [a, b] = [cover, dial.closest('.dial')].map((e) => e.getBoundingClientRect());
+    return cover.textContent === dial.textContent && getComputedStyle(cover).fontSize === getComputedStyle(dial).fontSize && Math.abs(a.left + a.width / 2 - b.left - b.width / 2) < 1;
+  });
+  check('the opening shows the chosen time where its dial is', same);
   await opened.touchscreen.tap(195, 400);
   await sleep(150);
   const skipped = (await opened.$('app-opening')) === null && (await opened.evaluate(() => performance.now() - window.__opening.from < 1500));
@@ -581,6 +608,15 @@ function defaultChrome() {
   await opened.evaluate(() => document.querySelector('app-focus-page .btn-primary').click());
   await sleep(300);
   await opened.goto(opened.url(), { waitUntil: 'networkidle0' });
+  await opened.goto(opened.url(), { waitUntil: 'domcontentloaded' });
+  await opened.waitForSelector('.dial.current');
+  const off = [];
+  for (let i = 0; i < 6; i++) {
+    off.push(await opened.$eval('.dial.current', (d) => Math.abs(d.getBoundingClientRect().left + d.offsetWidth / 2 - innerWidth / 2)));
+    await sleep(40);
+  }
+  check('a session opens with its dial already in the middle', off.every((d) => d < 1), off.map(Math.round).join());
+  await sleep(500);
   check('with a session running there is no opening', await opened.evaluate(() => !!document.querySelector('[role=timer]') && !window.__opening.from));
   await opened.close();
   await page.bringToFront();
