@@ -16,7 +16,7 @@ AXIS is a minimal focus timer: start working, stay with one thing and set distra
 
 <p align="center">
   <img src="docs/screenshots/mobile-session.png" alt="A session in progress: Write the report, 15:31 left, and the time it ends" width="200">
-  <img src="docs/screenshots/mobile-ambient.png" alt="Ambient sounds: music, nature and noise" width="200">
+  <img src="docs/screenshots/mobile-ambient.png" alt="Ambient music: Off, three pieces with a beat and three without" width="200">
   <img src="docs/screenshots/mobile-dark.png" alt="AXIS in the dark theme" width="200">
 </p>
 
@@ -27,7 +27,7 @@ AXIS is a minimal focus timer: start working, stay with one thing and set distra
 - **Breaks** of 5, 10 or 15 minutes after a session, chosen on the same row and always skippable.
 - **Immersive mode:** the same screen without header or footer and with a bigger dial, full screen when available.
 - **Quick thoughts:** park a thought without leaving the session and come back to it later. A draft survives closing the note, and a deletion can be undone.
-- **Ambient sound,** synthesised live with the Web Audio API: generative music (Lofi, Calm), nature (rain, ocean, forest, fireplace) and noise (white, brown). No audio files, no streaming, never the same loop twice. The chosen sound (Lofi at first) starts and stops with the clock.
+- **Ambient music,** synthesised live with the Web Audio API: generative music with a beat (Lofi, Night, Jazz) or without one (Calm, Piano, Guitar). No audio files, no streaming, never the same loop twice. The chosen one (Lofi at first) starts and stops with the clock.
 - **End of session:** a completion tone, the next step, and a system notification when AXIS is in the background (the browser asks for permission the first time you start).
 - **Made for phones:** the screen stays awake while the clock runs, and the controls stay in reach with the phone held sideways.
 - **No settings screen:** language (Spanish by default, English, Catalan) and theme (light by default) are in the header, and AXIS opens with the mode and length you used last.
@@ -94,7 +94,7 @@ src/
 └── app/
     ├── core/             # storage-backed signals, i18n, theme, audio, notifications, install, formatting
     ├── focus/            # session model, session service, focus page with its row of dials, completion popup
-    ├── ambient/synth/    # Web Audio sound engine (music, nature, noise)
+    ├── ambient/synth/    # Web Audio sound engine (instruments, harmony and six pieces)
     ├── landing/          # home page at /, with its row of tasks
     ├── thoughts/
     └── ui/               # dial, header, footer, language and theme, dialog

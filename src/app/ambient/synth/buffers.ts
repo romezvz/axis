@@ -1,7 +1,6 @@
 /**
- * Generated audio material: noise loops, crackle, rain drops and reverb impulses. Each buffer is
- * made the first time a sound needs it and kept for the page view. Textures use lengths that share
- * no common beat (9.7 s, 11.3 s…), so layered loops never line up into an audible repeat.
+ * Generated audio material: noise loops, vinyl crackle, strings and reverb impulses. Each buffer is
+ * made the first time a sound needs it and kept for the page view.
  */
 export class Buffers {
   private readonly cache = new Map<string, AudioBuffer>();
@@ -30,68 +29,29 @@ export class Buffers {
     );
   }
 
-  /** Light rain: hundreds of tiny drops per second, mostly faint. */
-  get rainDrops(): AudioBuffer {
-    return this.memo('rainDrops', () =>
-      this.loop(9.7, (data, rate) =>
-        sprinkle(data, rate, 700, () => Math.random() ** 5 * 0.55, 0.0006),
-      ),
+  /**
+   * A felt piano string near `midi` and the speed that tunes it. One string in three is rendered,
+   * the first time it is played.
+   */
+  piano(midi: number): { buffer: AudioBuffer; rate: number } {
+    const base = Math.round(midi / 3) * 3;
+    const buffer = this.memo(`piano${base}`, () =>
+      this.string(5.5, (data, rate) => pianoString(data, rate, mtof(base))),
     );
+    return { buffer, rate: 2 ** ((midi - base) / 12) };
   }
 
-  /** Nearby drops on leaves and puddles: short pitched "plinks". */
-  get rainPlinks(): AudioBuffer {
-    return this.memo('rainPlinks', () =>
-      this.loop(7.3, (data, rate) => {
-        const count = Math.round(7.3 * 5);
-        for (let n = 0; n < count; n++) {
-          const at = Math.floor(Math.random() * data.length);
-          const frequency = random(1400, 4200);
-          const amplitude = 0.08 + 0.35 * Math.random() ** 2;
-          const length = Math.floor(rate * 0.05);
-          for (let i = 0; i < length && at + i < data.length; i++) {
-            const t = i / rate;
-            // Slight upward glide, as a drop's resonance shortens.
-            data[at + i] +=
-              amplitude *
-              Math.sin(2 * Math.PI * frequency * (1 + t * 4) * t) *
-              Math.exp(-t / 0.007);
-          }
-        }
-      }),
+  /**
+   * A plucked nylon string, in the same way. The string is a delay of whole samples, so its own pitch
+   * is slightly off and the speed makes up for it.
+   */
+  guitar(midi: number): { buffer: AudioBuffer; rate: number } {
+    const base = Math.round(midi / 3) * 3;
+    const length = Math.round(this.context.sampleRate / mtof(base) - 0.5);
+    const buffer = this.memo(`guitar${base}`, () =>
+      this.string(4.5, (data, rate) => nylonString(data, rate, length)),
     );
-  }
-
-  /** Burning wood: crackles that come in bursts. */
-  get fireCrackle(): AudioBuffer {
-    return this.memo('fireCrackle', () =>
-      this.loop(11.3, (data, rate) => {
-        let intensity = 0.5;
-        const step = Math.floor(rate * 0.01);
-        for (let at = 0; at < data.length; at += step) {
-          intensity = Math.min(1, Math.max(0.05, intensity + random(-0.08, 0.08)));
-          if (Math.random() > intensity * 0.35) continue;
-          const cluster = Math.random() < 0.35 ? 2 + Math.floor(Math.random() * 5) : 1;
-          for (let c = 0; c < cluster; c++) {
-            const start = at + Math.floor(Math.random() * rate * 0.03);
-            burst(data, start, rate, random(0.0004, 0.003), Math.random() ** 2.5 * 0.9);
-          }
-        }
-      }),
-    );
-  }
-
-  /** Occasional louder pops from the fire. */
-  get firePops(): AudioBuffer {
-    return this.memo('firePops', () =>
-      this.loop(13.7, (data, rate) => {
-        const count = Math.round(13.7 * 0.9);
-        for (let n = 0; n < count; n++) {
-          const at = Math.floor(Math.random() * data.length);
-          burst(data, at, rate, random(0.006, 0.02), random(0.4, 0.9), 0.85);
-        }
-      }),
-    );
+    return { buffer, rate: (mtof(midi) * (length + 0.5)) / this.context.sampleRate };
   }
 
   /** A small room, for drums and piano. */
@@ -102,6 +62,13 @@ export class Buffers {
   /** A large, soft hall for pads and chimes. */
   get hallReverb(): AudioBuffer {
     return this.memo('hallReverb', () => impulse(this.context, 5, 2.2));
+  }
+
+  private string(seconds: number, fill: (data: Float32Array, rate: number) => void): AudioBuffer {
+    const rate = this.context.sampleRate;
+    const buffer = this.context.createBuffer(1, Math.round(rate * seconds), rate);
+    fill(buffer.getChannelData(0), rate);
+    return buffer;
   }
 
   private memo(key: string, make: () => AudioBuffer): AudioBuffer {
@@ -137,6 +104,79 @@ export class Buffers {
 }
 
 const random = (min: number, max: number) => min + Math.random() * (max - min);
+const mtof = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
+
+/**
+ * A piano string struck through felt: few overtones, slightly sharp as in real strings, and the high
+ * ones fading first. Two strings a hair apart give each note its slow life.
+ */
+function pianoString(data: Float32Array, rate: number, frequency: number): void {
+  const sustain = 2.4 * Math.sqrt(220 / frequency);
+  let total = 0;
+  for (let n = 1; n <= 9; n++) {
+    const partial = n * frequency * Math.sqrt(1 + 0.0004 * n * n);
+    if (partial > 6000) break;
+    const amplitude = n ** -1.7;
+    total += amplitude;
+    const fade = Math.exp(-(1 + 0.5 * (n - 1)) / (sustain * rate));
+    for (const detune of [1, 1.0006]) {
+      // A decaying sine by recurrence: two products per sample instead of a sine.
+      const angle = (2 * Math.PI * partial * detune) / rate;
+      const turn = 2 * Math.cos(angle) * fade;
+      const damp = fade * fade;
+      let before = 0;
+      let now = Math.sin(angle) * fade * amplitude * 0.5;
+      for (let i = 1; i < data.length; i++) {
+        data[i] += now;
+        const after = turn * now - damp * before;
+        before = now;
+        now = after;
+      }
+    }
+  }
+  const attack = rate * 0.007;
+  let felt = 0;
+  for (let i = 0; i < data.length; i++) {
+    data[i] = (data[i] / total) * Math.min(1, i / attack);
+    // The thump of the hammer.
+    felt = felt * 0.97 + (Math.random() * 2 - 1) * 0.03;
+    data[i] += felt * 0.5 * Math.exp(-i / (rate * 0.025));
+  }
+  fadeTail(data, rate);
+}
+
+/** Karplus-Strong: a burst of soft noise that travels along the string and loses its edge. */
+function nylonString(data: Float32Array, rate: number, length: number): void {
+  const pluck = new Float32Array(length);
+  let soft = 0;
+  for (let i = 0; i < length; i++) {
+    soft = soft * 0.62 + (Math.random() * 2 - 1) * 0.38;
+    pluck[i] = soft;
+  }
+  const middle = pluck.reduce((sum, v) => sum + v, 0) / length;
+  // Plucked at a fifth of the string, which hollows some overtones.
+  const place = Math.floor(length / 5);
+  for (let i = 0; i < length; i++) {
+    data[i] = pluck[i] - middle - 0.6 * (pluck[(i + length - place) % length] - middle);
+  }
+  const loss = 0.5 ** (length / rate / 1.1);
+  for (let i = length; i < data.length; i++) {
+    const near = data[i - length];
+    const far = i > length ? data[i - length - 1] : 0;
+    data[i] = loss * 0.5 * (near + far);
+  }
+  let peak = 0;
+  for (const v of data) peak = Math.max(peak, Math.abs(v));
+  const attack = rate * 0.002;
+  for (let i = 0; i < data.length; i++) data[i] *= Math.min(1, i / attack) / peak;
+  fadeTail(data, rate);
+}
+
+/** No click if a note reaches the end of its recording. */
+function fadeTail(data: Float32Array, rate: number): void {
+  const tail = Math.round(rate * 0.3);
+  for (let i = 0; i < tail; i++) data[data.length - 1 - i] *= i / tail;
+}
 
 function whiteNoise(data: Float32Array): void {
   for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;

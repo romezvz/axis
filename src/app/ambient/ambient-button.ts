@@ -6,7 +6,7 @@ import { Dialog } from '../ui/dialog';
 import { AMBIENT_SOUNDS, AmbientService, AmbientSound } from './ambient.service';
 import { SOUND_GROUPS } from './synth';
 
-/** "Ambient: Rain" button and its sounds, in large type: a panel above the button on desktop, a sheet on mobile. */
+/** "Ambient: Lofi" button and its sounds, in large type: a panel above the button on desktop, a sheet on mobile. */
 @Component({
   selector: 'app-ambient-button',
   imports: [Dialog, Icon, NgTemplateOutlet],

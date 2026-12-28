@@ -282,9 +282,9 @@ function defaultChrome() {
   // 6. Ambient sounds
   await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => /^Ambient/.test(b.getAttribute('aria-label') || b.textContent.trim()) && b.offsetParent).click());
   await sleep(300);
-  await clickText('dialog[open] [role="radio"]', /^\s*Rain\s*$/);
+  await clickText('dialog[open] [role="radio"]', /^\s*Piano\s*$/);
   await sleep(600);
-  check('ambient sound selected', await page.evaluate(() => [...document.querySelectorAll('button')].some((b) => /Ambient: Rain/.test(b.getAttribute('aria-label') || b.textContent))));
+  check('ambient sound selected', await page.evaluate(() => [...document.querySelectorAll('button')].some((b) => /Ambient: Piano/.test(b.getAttribute('aria-label') || b.textContent))));
   await clickText('dialog[open] [role="radio"]', /^\s*Off\s*$/);
   await page.keyboard.press('Escape');
   await sleep(300);
@@ -342,7 +342,7 @@ function defaultChrome() {
   await sleep(300);
   await press(/^Ambient/);
   await sleep(300);
-  await press(/^Rain$/);
+  await press(/^Piano$/);
   check('choosing a sound without a session plays it', await hears(true));
   await listener.keyboard.press('Escape');
   check('and it stops when the panel closes', await hears(false));

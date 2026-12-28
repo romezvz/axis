@@ -5,12 +5,7 @@ import { isFiniteNumber, isRecord, oneOf, storedSignal } from '../core/storage';
 import { FocusSessionService } from '../focus/focus-session.service';
 import { Buffers, SOUNDS, SOUND_GROUPS, SoundId, Voice, startVoice } from './synth';
 
-export const AMBIENT_SOUNDS = [
-  'off',
-  ...SOUND_GROUPS.music,
-  ...SOUND_GROUPS.nature,
-  ...SOUND_GROUPS.noise,
-] as const;
+export const AMBIENT_SOUNDS = ['off', ...SOUND_GROUPS.beats, ...SOUND_GROUPS.calm] as const;
 export type AmbientSound = 'off' | SoundId;
 
 export interface AmbientSettings {
@@ -22,7 +17,7 @@ export interface AmbientSettings {
 const DEFAULT_AMBIENT: AmbientSettings = { sound: 'lofi', volume: 60 };
 
 /**
- * Ambient sounds and generative music, synthesised with the Web Audio API (see `synth/`): nothing
+ * Generative music, synthesised with the Web Audio API (see `synth/`): nothing
  * to download or license, and they work offline. The chosen sound (Lofi until one is chosen, Jose,
  * 2026-12-27) plays while the clock runs: it starts with the session or break, and stops on pause
  * and at the end. Choosing one with the clock stopped plays it until the panel closes, to hear it. Sound and volume
