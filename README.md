@@ -7,7 +7,7 @@
   <a href="https://axis.romezvz.com">axis.romezvz.com</a>
 </p>
 
-AXIS is a minimal focus timer: start working, stay with one thing and set distractions aside. Generative ambient sound and a place to park stray thoughts, all on one screen. It is a free, installable web app and fully local-first: no account, no backend, every piece of data stays in your browser.
+AXIS is a minimal focus timer: start working, stay with one thing and set distractions aside. Generative music and a place to park stray thoughts, all on one screen. It is a free, installable web app and fully local-first: no account, no backend, every piece of data stays in your browser.
 
 <p align="center">
   <img src="docs/screenshots/desktop.png" alt="AXIS on desktop: What are you working on?, over a row of dials with 25:00 in the middle" width="600">
@@ -30,7 +30,7 @@ AXIS is a minimal focus timer: start working, stay with one thing and set distra
 - **Ambient music,** synthesised live with the Web Audio API: generative music with a beat (Lofi, Night, Jazz) or without one (Calm, Piano, Guitar). No audio files, no streaming, never the same loop twice. The chosen one (Lofi at first) starts and stops with the clock.
 - **End of session:** a completion tone, the next step, and a system notification when AXIS is in the background (the browser asks for permission the first time you start).
 - **Made for phones:** the screen stays awake while the clock runs, and the controls stay in reach with the phone held sideways.
-- **No settings screen:** language (Spanish by default, English, Catalan) and theme (light by default) are in the header, and AXIS opens with the mode and length you used last.
+- **No settings screen:** language (Spanish by default, English, Catalan) and theme (light by default) are in the header, and AXIS opens on the dial you used last.
 - **PWA:** installable (from the footer on phones and tablets, with the steps on iPhone), and works offline after the first visit. The installed app opens with a two-second animation of its own (never with a session running); a tap skips it.
 
 ## Privacy
