@@ -114,6 +114,8 @@ e2e/                      # end-to-end suite (Puppeteer + installed Chrome)
 
 The app is a static build. Production runs on Cloudflare Workers static assets ([`wrangler.jsonc`](wrangler.jsonc)) with single-page-app fallback, and deploys on every push to `main` through Workers Builds. To deploy your own copy, change the Worker `name` and remove the `routes` block in `wrangler.jsonc`.
 
+For a few minutes after publishing, some servers may not have the new files yet. `reloadSoon` in [`src/index.html`](src/index.html) then reloads the page, four times at most and never offline; [`missing-file.ts`](src/app/core/missing-file.ts) calls it for parts loaded on demand. Only the time of those reloads is kept, in `sessionStorage` (`axis-reload`), until the tab closes.
+
 ## Contributing
 
 Issues and suggestions are welcome. Pull requests are not being accepted for now. To report a vulnerability, see [SECURITY.md](SECURITY.md).

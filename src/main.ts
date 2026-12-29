@@ -1,6 +1,7 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { App } from './app/app';
 import { appConfig, landingConfig } from './app/app.config';
+import { reloadIfMissingFile } from './app/core/missing-file';
 
 // The landing lives at /, in its own chunk and without the router or any session service, so it
 // cannot touch a real session. Everything else is the app, which starts at /focus.
@@ -23,4 +24,7 @@ const start =
     ? import('./app/landing/landing').then((m) => bootstrapApplication(m.Landing, landingConfig))
     : bootstrapApplication(App, appConfig);
 
-start.catch((error: unknown) => console.error(error));
+start.catch((error: unknown) => {
+  console.error(error);
+  reloadIfMissingFile(error);
+});

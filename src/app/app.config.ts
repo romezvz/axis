@@ -1,7 +1,13 @@
 import { ApplicationConfig, isDevMode, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { TitleStrategy, provideRouter, withInMemoryScrolling } from '@angular/router';
+import {
+  TitleStrategy,
+  provideRouter,
+  withInMemoryScrolling,
+  withNavigationErrorHandler,
+} from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
 import { routes } from './app.routes';
+import { reloadIfMissingFile } from './core/missing-file';
 import { AxisTitleStrategy } from './core/title-strategy';
 
 const shared: ApplicationConfig['providers'] = [
@@ -17,7 +23,12 @@ const shared: ApplicationConfig['providers'] = [
 export const appConfig: ApplicationConfig = {
   providers: [
     ...shared,
-    provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'top' })),
+    provideRouter(
+      routes,
+      withInMemoryScrolling({ scrollPositionRestoration: 'top' }),
+      // A page that cannot be downloaded right after publishing: reload and go to it.
+      withNavigationErrorHandler(({ error, url }) => reloadIfMissingFile(error, url)),
+    ),
     { provide: TitleStrategy, useClass: AxisTitleStrategy },
   ],
 };

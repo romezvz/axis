@@ -40,6 +40,48 @@
     />
     <meta name="twitter:card" content="summary_large_image" />
     <script>
+      // For a few minutes after publishing, a server may lack the new files. Reload then, waiting a little longer each time; four times in two minutes at most.
+      (function () {
+        var waiting = false;
+        window.reloadSoon = function (url) {
+          if (waiting) return true;
+          if (!navigator.onLine) return false;
+          var now = Date.now();
+          var recent;
+          try {
+            recent = JSON.parse(sessionStorage.getItem('axis-reload') || '[]').filter(
+              function (time) {
+                return now - time < 120000;
+              },
+            );
+            if (recent.length >= 4) return false;
+            sessionStorage.setItem('axis-reload', JSON.stringify(recent.concat(now)));
+          } catch (error) {
+            // Without memory it could reload forever: better not to start.
+            return false;
+          }
+          waiting = true;
+          setTimeout(function () {
+            if (url && url !== location.pathname + location.search + location.hash) {
+              history.pushState(null, '', url);
+            }
+            location.reload();
+          }, [300, 2000, 4000, 8000][recent.length]);
+          return true;
+        };
+        // The files named in this page: the app itself and its styles.
+        addEventListener(
+          'error',
+          function (event) {
+            var file = event.target;
+            if (file && (file.tagName === 'SCRIPT' || file.rel === 'stylesheet'))
+              window.reloadSoon();
+          },
+          true,
+        );
+      })();
+    </script>
+    <script>
       // The browser may offer to install the app before it has started: kept for InstallService.
       addEventListener('beforeinstallprompt', function (event) {
         event.preventDefault();
